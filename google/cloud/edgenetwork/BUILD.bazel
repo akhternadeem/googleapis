@@ -11,6 +11,7 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "ruby_cloud_gapic_library",
     "ruby_gapic_assembly_pkg",
+    "nodejs_gapic_combined_pkg"
 )
 
 # Generates a Ruby wrapper client for edgenetwork.
@@ -21,7 +22,7 @@ ruby_cloud_gapic_library(
     srcs = ["//google/cloud/edgenetwork/v1:edgenetwork_proto_with_info"],
     extra_protoc_parameters = [
         "ruby-cloud-gem-name=google-cloud-edge_network",
-        "ruby-cloud-wrapper-of=v1:0.2",
+        "ruby-cloud-wrapper-of=v1:2.0",
     ],
     service_yaml = "//google/cloud/edgenetwork/v1:edgenetwork_v1.yaml",
     transport = "grpc+rest",
@@ -32,5 +33,15 @@ ruby_gapic_assembly_pkg(
     name = "google-cloud-edgenetwork-ruby",
     deps = [
         ":edgenetwork_ruby_wrapper",
+    ],
+)
+
+nodejs_gapic_combined_pkg(
+    name = "google-cloud-edgenetwork-nodejs",
+    default_version = "v1",
+    release_level = "stable",
+    templates_excludes = ["package.json", ".Owlbot.yaml"],
+    deps = [
+        "//google/cloud/edgenetwork/v1:edgenetwork-v1-nodejs"
     ],
 )

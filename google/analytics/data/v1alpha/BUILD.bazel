@@ -117,12 +117,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "data_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "google.golang.org/genproto/googleapis/analytics/data/v1alpha",
     protos = [":data_proto"],
     deps = [
@@ -222,7 +221,7 @@ php_gapic_library(
     name = "data_php_gapic",
     srcs = [":data_proto_with_info"],
     grpc_service_config = "analytics_data_grpc_service_config.json",
-    migration_mode = "MIGRATING",
+    migration_mode = "NEW_SURFACE_ONLY",
     rest_numeric_enums = True,
     service_yaml = "analyticsdata_v1alpha.yaml",
     transport = "grpc+rest",
@@ -252,7 +251,7 @@ load(
 
 nodejs_gapic_library(
     name = "data_nodejs_gapic",
-    package_name = "@google-cloud/data",
+    package_name = "@google-analytics/data",
     src = ":data_proto_with_info",
     extra_protoc_parameters = ["metadata"],
     grpc_service_config = "analytics_data_grpc_service_config.json",

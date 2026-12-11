@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -32,7 +32,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/type/expr.proto";
 
-option go_package = "cloud.google.com/go/bigquery/apiv2/bigquerypb;bigquerypb";
+option go_package = "cloud.google.com/go/bigquery/v2/apiv2/bigquerypb;bigquerypb";
 option java_outer_classname = "DatasetProto";
 option java_package = "com.google.cloud.bigquery.v2";
 
@@ -333,8 +333,17 @@ message Dataset {
   // * DEFAULT - only accessible by owner and authorized accounts,
   // * PUBLIC - accessible by everyone,
   // * LINKED - linked dataset,
-  // * EXTERNAL - dataset with definition in external metadata catalog.
+  // * EXTERNAL - dataset with definition in external metadata catalog,
+  // * BIGLAKE_ICEBERG - a Biglake dataset accessible through the Iceberg API,
+  // * BIGLAKE_HIVE - a Biglake dataset accessible through the Hive API.
   string type = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The origin of the dataset, one of:
+  //
+  // * (Unset) - Native BigQuery Dataset
+  // * BIGLAKE - Dataset is backed by a namespace stored natively in Biglake
+  optional string catalog_source = 40
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Optional. The source dataset reference when the dataset is of type LINKED.
   // For all other dataset types it is not set. This field cannot be updated
@@ -473,15 +482,15 @@ message GetDatasetRequest {
     // Default to the FULL view.
     DATASET_VIEW_UNSPECIFIED = 0;
 
-    // Includes metadata information for the dataset, such as location,
-    // etag, lastModifiedTime, etc.
+    // View metadata information for the dataset, such as friendlyName,
+    // description, labels, etc.
     METADATA = 1;
 
-    // Includes ACL information for the dataset, which defines dataset access
+    // View ACL information for the dataset, which defines dataset access
     // for one or more entities.
     ACL = 2;
 
-    // Includes both dataset metadata and ACL information.
+    // View both dataset metadata and ACL information.
     FULL = 3;
   }
 
@@ -503,7 +512,7 @@ message GetDatasetRequest {
   // version 3. Dataset with no conditional role bindings in access policy may
   // specify any valid value or leave the field unset.
   //
-  // This field will be maped to [IAM Policy version]
+  // This field will be mapped to [IAM Policy version]
   // (https://cloud.google.com/iam/docs/policies#versions) and will be used to
   // fetch policy from IAM.
   //
@@ -548,7 +557,7 @@ message InsertDatasetRequest {
   // If unset or if 0 or 1 value is used for dataset with conditional
   // bindings, request will be rejected.
   //
-  // This field will be maped to IAM Policy version
+  // This field will be mapped to IAM Policy version
   // (https://cloud.google.com/iam/docs/policies#versions) and will be used to
   // set policy in IAM.
   int32 access_policy_version = 4 [(google.api.field_behavior) = OPTIONAL];
@@ -556,6 +565,24 @@ message InsertDatasetRequest {
 
 // Message for updating or patching a dataset.
 message UpdateOrPatchDatasetRequest {
+  // UpdateMode specifies which dataset fields is updated.
+  enum UpdateMode {
+    // The default value.
+    // Default to the UPDATE_FULL.
+    UPDATE_MODE_UNSPECIFIED = 0;
+
+    // Includes metadata information for the dataset, such as friendlyName,
+    // description, labels, etc.
+    UPDATE_METADATA = 1;
+
+    // Includes ACL information for the dataset, which defines dataset access
+    // for one or more entities.
+    UPDATE_ACL = 2;
+
+    // Includes both dataset metadata and ACL information.
+    UPDATE_FULL = 3;
+  }
+
   // Required. Project ID of the dataset being updated
   string project_id = 1 [(google.api.field_behavior) = REQUIRED];
 
@@ -565,6 +592,10 @@ message UpdateOrPatchDatasetRequest {
   // Required. Datasets resource which will replace or patch the specified
   // dataset.
   Dataset dataset = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Specifies the fields of dataset that update/patch operation is
+  // targeting By default, both metadata and ACL fields are updated.
+  UpdateMode update_mode = 4 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. The version of the provided access policy schema.
   // Valid values are 0, 1, and 3. Requests specifying an invalid value will be
@@ -585,7 +616,7 @@ message UpdateOrPatchDatasetRequest {
   // If unset or if 0 or 1 value is used for dataset with conditional
   // bindings, request will be rejected.
   //
-  // This field will be maped to IAM Policy version
+  // This field will be mapped to IAM Policy version
   // (https://cloud.google.com/iam/docs/policies#versions) and will be used to
   // set policy in IAM.
   int32 access_policy_version = 5 [(google.api.field_behavior) = OPTIONAL];
@@ -622,7 +653,7 @@ message ListDatasetsRequest {
 
   // An expression for filtering the results of the request by label.
   // The syntax is `labels.<name>[:<value>]`.
-  // Multiple filters can be ANDed together by connecting with a space.
+  // Multiple filters can be AND-ed together by connecting with a space.
   // Example: `labels.department:receiving labels.active`.
   // See [Filtering datasets using
   // labels](https://cloud.google.com/bigquery/docs/filtering-labels#filtering_datasets_using_labels)
@@ -655,6 +686,29 @@ message ListFormatDataset {
 
   // The geographic location where the dataset resides.
   string location = 6;
+
+  // Output only. Same as `type` in `Dataset`.
+  // The type of the dataset, one of:
+  //
+  // * DEFAULT - only accessible by owner and authorized accounts,
+  // * PUBLIC - accessible by everyone,
+  // * LINKED - linked dataset,
+  // * EXTERNAL - dataset with definition in external metadata catalog,
+  // * BIGLAKE_ICEBERG - a Biglake dataset accessible through the Iceberg API,
+  // * BIGLAKE_HIVE - a Biglake dataset accessible through the Hive API.
+  string type = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The origin of the dataset, one of:
+  //
+  // * (Unset) - Native BigQuery Dataset.
+  // * BIGLAKE - Dataset is backed by a namespace stored natively in Biglake.
+  optional string catalog_source = 12
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Reference to a read-only external dataset defined in data
+  // catalogs outside of BigQuery. Filled out when the dataset type is EXTERNAL.
+  ExternalDatasetReference external_dataset_reference = 11
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Response format for a page of results when listing datasets.

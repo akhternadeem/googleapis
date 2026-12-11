@@ -5,6 +5,7 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "ruby_cloud_gapic_library",
     "ruby_gapic_assembly_pkg",
+    "nodejs_gapic_combined_pkg"
 )
 
 # This is an API workspace, having public visibility by default makes perfect sense.
@@ -21,7 +22,7 @@ ruby_cloud_gapic_library(
     srcs = ["//google/ads/admanager/v1:admanager_proto_with_info"],
     extra_protoc_parameters = [
         "ruby-cloud-gem-name=google-ads-ad_manager",
-        "ruby-cloud-wrapper-of=v1:0.0",
+        "ruby-cloud-wrapper-of=v1:2.0",
     ],
     service_yaml = "//google/ads/admanager/v1:admanager_v1.yaml",
     transport = "rest",
@@ -32,5 +33,14 @@ ruby_gapic_assembly_pkg(
     name = "google-ads-ad_manager-ruby",
     deps = [
         ":admanager_ruby_wrapper",
+    ],
+)
+
+nodejs_gapic_combined_pkg(
+    name = "google-ads-admanager-nodejs",
+    default_version = "v1",
+    templates_excludes = ["package.json", ".OwlBot.yaml"],
+    deps = [
+        "//google/ads/admanager/v1:ads-admanager-v1-nodejs"
     ],
 )

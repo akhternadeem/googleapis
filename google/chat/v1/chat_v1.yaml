@@ -18,10 +18,15 @@ authentication:
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.import
+  - selector: google.chat.v1.ChatService.CreateCustomEmoji
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.customemojis
   - selector: google.chat.v1.ChatService.CreateMembership
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.memberships,
+        https://www.googleapis.com/auth/chat.app.memberships,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.memberships,
         https://www.googleapis.com/auth/chat.memberships.app
@@ -39,16 +44,27 @@ authentication:
         https://www.googleapis.com/auth/chat.messages,
         https://www.googleapis.com/auth/chat.messages.reactions,
         https://www.googleapis.com/auth/chat.messages.reactions.create
+  - selector: google.chat.v1.ChatService.CreateSection
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections
   - selector: google.chat.v1.ChatService.CreateSpace
     oauth:
       canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.app.spaces,
+        https://www.googleapis.com/auth/chat.app.spaces.create,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.create
+  - selector: google.chat.v1.ChatService.DeleteCustomEmoji
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.customemojis
   - selector: google.chat.v1.ChatService.DeleteMembership
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.memberships,
+        https://www.googleapis.com/auth/chat.app.memberships,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.memberships,
         https://www.googleapis.com/auth/chat.memberships.app
@@ -64,10 +80,15 @@ authentication:
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.messages,
         https://www.googleapis.com/auth/chat.messages.reactions
+  - selector: google.chat.v1.ChatService.DeleteSection
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections
   - selector: google.chat.v1.ChatService.DeleteSpace
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.delete,
+        https://www.googleapis.com/auth/chat.app.delete,
         https://www.googleapis.com/auth/chat.delete,
         https://www.googleapis.com/auth/chat.import
   - selector: google.chat.v1.ChatService.FindDirectMessage
@@ -76,21 +97,38 @@ authentication:
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.readonly
+  - selector: google.chat.v1.ChatService.FindGroupChats
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.memberships,
+        https://www.googleapis.com/auth/chat.memberships.readonly
   - selector: google.chat.v1.ChatService.GetAttachment
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.bot
+  - selector: google.chat.v1.ChatService.GetAvailability
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.availability,
+        https://www.googleapis.com/auth/chat.users.availability.readonly
+  - selector: google.chat.v1.ChatService.GetCustomEmoji
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.customemojis,
+        https://www.googleapis.com/auth/chat.customemojis.readonly
   - selector: google.chat.v1.ChatService.GetMembership
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.memberships,
         https://www.googleapis.com/auth/chat.admin.memberships.readonly,
+        https://www.googleapis.com/auth/chat.app.memberships,
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.memberships,
         https://www.googleapis.com/auth/chat.memberships.readonly
   - selector: google.chat.v1.ChatService.GetMessage
     oauth:
       canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.app.messages.readonly,
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.messages,
         https://www.googleapis.com/auth/chat.messages.readonly
@@ -99,12 +137,18 @@ authentication:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.spaces,
         https://www.googleapis.com/auth/chat.admin.spaces.readonly,
+        https://www.googleapis.com/auth/chat.app.spaces,
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.readonly
   - selector: google.chat.v1.ChatService.GetSpaceEvent
     oauth:
       canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.app.memberships,
+        https://www.googleapis.com/auth/chat.app.memberships.readonly,
+        https://www.googleapis.com/auth/chat.app.messages.readonly,
+        https://www.googleapis.com/auth/chat.app.spaces,
+        https://www.googleapis.com/auth/chat.app.spaces.readonly,
         https://www.googleapis.com/auth/chat.memberships,
         https://www.googleapis.com/auth/chat.memberships.readonly,
         https://www.googleapis.com/auth/chat.messages,
@@ -113,6 +157,10 @@ authentication:
         https://www.googleapis.com/auth/chat.messages.readonly,
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.readonly
+  - selector: google.chat.v1.ChatService.GetSpaceNotificationSetting
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.spacesettings
   - selector: google.chat.v1.ChatService.GetSpaceReadState
     oauth:
       canonical_scopes: |-
@@ -123,11 +171,17 @@ authentication:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.users.readstate,
         https://www.googleapis.com/auth/chat.users.readstate.readonly
+  - selector: google.chat.v1.ChatService.ListCustomEmojis
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.customemojis,
+        https://www.googleapis.com/auth/chat.customemojis.readonly
   - selector: google.chat.v1.ChatService.ListMemberships
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.memberships,
         https://www.googleapis.com/auth/chat.admin.memberships.readonly,
+        https://www.googleapis.com/auth/chat.app.memberships,
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.memberships,
@@ -135,6 +189,7 @@ authentication:
   - selector: google.chat.v1.ChatService.ListMessages
     oauth:
       canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.app.messages.readonly,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.messages,
         https://www.googleapis.com/auth/chat.messages.readonly
@@ -145,9 +200,24 @@ authentication:
         https://www.googleapis.com/auth/chat.messages.reactions,
         https://www.googleapis.com/auth/chat.messages.reactions.readonly,
         https://www.googleapis.com/auth/chat.messages.readonly
+  - selector: google.chat.v1.ChatService.ListSectionItems
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections,
+        https://www.googleapis.com/auth/chat.users.sections.readonly
+  - selector: google.chat.v1.ChatService.ListSections
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections,
+        https://www.googleapis.com/auth/chat.users.sections.readonly
   - selector: google.chat.v1.ChatService.ListSpaceEvents
     oauth:
       canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.app.memberships,
+        https://www.googleapis.com/auth/chat.app.memberships.readonly,
+        https://www.googleapis.com/auth/chat.app.messages.readonly,
+        https://www.googleapis.com/auth/chat.app.spaces,
+        https://www.googleapis.com/auth/chat.app.spaces.readonly,
         https://www.googleapis.com/auth/chat.memberships,
         https://www.googleapis.com/auth/chat.memberships.readonly,
         https://www.googleapis.com/auth/chat.messages,
@@ -162,6 +232,26 @@ authentication:
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.readonly
+  - selector: google.chat.v1.ChatService.MarkAsActive
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.availability
+  - selector: google.chat.v1.ChatService.MarkAsAway
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.availability
+  - selector: google.chat.v1.ChatService.MarkAsDoNotDisturb
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.availability
+  - selector: google.chat.v1.ChatService.MoveSectionItem
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections
+  - selector: google.chat.v1.ChatService.PositionSection
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections
   - selector: google.chat.v1.ChatService.SearchSpaces
     oauth:
       canonical_scopes: |-
@@ -172,10 +262,15 @@ authentication:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.spaces,
         https://www.googleapis.com/auth/chat.spaces.create
+  - selector: google.chat.v1.ChatService.UpdateAvailability
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.availability
   - selector: google.chat.v1.ChatService.UpdateMembership
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.memberships,
+        https://www.googleapis.com/auth/chat.app.memberships,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.memberships
   - selector: google.chat.v1.ChatService.UpdateMessage
@@ -184,12 +279,21 @@ authentication:
         https://www.googleapis.com/auth/chat.bot,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.messages
+  - selector: google.chat.v1.ChatService.UpdateSection
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.sections
   - selector: google.chat.v1.ChatService.UpdateSpace
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/chat.admin.spaces,
+        https://www.googleapis.com/auth/chat.app.spaces,
         https://www.googleapis.com/auth/chat.import,
         https://www.googleapis.com/auth/chat.spaces
+  - selector: google.chat.v1.ChatService.UpdateSpaceNotificationSetting
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/chat.users.spacesettings
   - selector: google.chat.v1.ChatService.UpdateSpaceReadState
     oauth:
       canonical_scopes: |-

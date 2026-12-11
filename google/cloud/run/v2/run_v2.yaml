@@ -7,10 +7,12 @@ apis:
 - name: google.cloud.location.Locations
 - name: google.cloud.run.v2.Builds
 - name: google.cloud.run.v2.Executions
+- name: google.cloud.run.v2.Instances
 - name: google.cloud.run.v2.Jobs
 - name: google.cloud.run.v2.Revisions
 - name: google.cloud.run.v2.Services
 - name: google.cloud.run.v2.Tasks
+- name: google.cloud.run.v2.WorkerPools
 - name: google.longrunning.Operations
 
 documentation:
@@ -50,6 +52,10 @@ authentication:
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/cloud-platform
+  - selector: 'google.cloud.run.v2.Instances.*'
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/cloud-platform
   - selector: 'google.cloud.run.v2.Jobs.*'
     oauth:
       canonical_scopes: |-
@@ -67,6 +73,10 @@ authentication:
       canonical_scopes: |-
         https://www.googleapis.com/auth/cloud-platform
   - selector: google.cloud.run.v2.Tasks.ListTasks
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/cloud-platform
+  - selector: 'google.cloud.run.v2.WorkerPools.*'
     oauth:
       canonical_scopes: |-
         https://www.googleapis.com/auth/cloud-platform

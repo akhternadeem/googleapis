@@ -9,14 +9,17 @@
 #    * extra_protoc_file_parameters
 # The complete list of preserved parameters can be found in the source code.
 
+# buildifier: disable=load-on-top
+
 # This is an API workspace, having public visibility by default makes perfect sense.
 package(default_visibility = ["//visibility:public"])
 
 ##############################################################################
 # Common
 ##############################################################################
-load("@rules_proto//proto:defs.bzl", "proto_library")
+# buildifier: disable=same-origin-load
 load("@com_google_googleapis_imports//:imports.bzl", "proto_library_with_info")
+load("@rules_proto//proto:defs.bzl", "proto_library")
 
 proto_library(
     name = "control_proto",
@@ -24,13 +27,20 @@ proto_library(
         "storage_control.proto",
     ],
     deps = [
+        "//google/api:annotations_proto",
         "//google/api:client_proto",
         "//google/api:field_behavior_proto",
         "//google/api:field_info_proto",
         "//google/api:resource_proto",
         "//google/api:routing_proto",
+        "//google/iam/v1:iam_policy_proto",
+        "//google/iam/v1:policy_proto",
         "//google/longrunning:operations_proto",
+        "//google/rpc:status_proto",
+        "//google/type:interval_proto",
+        "@com_google_protobuf//:duration_proto",
         "@com_google_protobuf//:empty_proto",
+        "@com_google_protobuf//:field_mask_proto",
         "@com_google_protobuf//:timestamp_proto",
     ],
 )
@@ -46,6 +56,7 @@ proto_library_with_info(
 ##############################################################################
 # Java
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "java_gapic_assembly_gradle_pkg",
@@ -75,17 +86,20 @@ java_gapic_library(
     service_yaml = "storage_v2.yaml",
     test_deps = [
         ":control_java_grpc",
+        "//google/iam/v1:iam_java_grpc",
     ],
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_java_proto",
         "//google/api:api_java_proto",
+        "//google/iam/v1:iam_java_proto",
     ],
 )
 
 java_gapic_test(
     name = "control_java_gapic_test_suite",
     test_classes = [
+        "com.google.storage.control.v2.StorageControlClientHttpJsonTest",
         "com.google.storage.control.v2.StorageControlClientTest",
     ],
     runtime_deps = [":control_java_gapic_test"],
@@ -95,7 +109,7 @@ java_gapic_test(
 java_gapic_assembly_gradle_pkg(
     name = "google-cloud-storage-control-v2-java",
     include_samples = True,
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_java_gapic",
         ":control_java_grpc",
@@ -107,21 +121,24 @@ java_gapic_assembly_gradle_pkg(
 ##############################################################################
 # Go
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "control_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/storage/control/apiv2/controlpb",
     protos = [":control_proto"],
     deps = [
         "//google/api:annotations_go_proto",
+        "//google/iam/v1:iam_go_proto",
         "//google/longrunning:longrunning_go_proto",
+        "//google/rpc:status_go_proto",
+        "//google/type:interval_go_proto",
     ],
 )
 
@@ -134,12 +151,14 @@ go_gapic_library(
     release_level = "ga",
     rest_numeric_enums = True,
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_go_proto",
+        "//google/iam/v1:iam_go_proto",
         "//google/longrunning:longrunning_go_proto",
         "@com_google_cloud_go_longrunning//:go_default_library",
         "@com_google_cloud_go_longrunning//autogen:go_default_library",
+        "@io_bazel_rules_go//proto/wkt:duration_go_proto",
     ],
 )
 
@@ -148,9 +167,9 @@ go_gapic_assembly_pkg(
     name = "gapi-cloud-storage-control-v2-go",
     deps = [
         ":control_go_gapic",
-        ":control_go_gapic_srcjar-test.srcjar",
         ":control_go_gapic_srcjar-metadata.srcjar",
         ":control_go_gapic_srcjar-snippets.srcjar",
+        ":control_go_gapic_srcjar-test.srcjar",
         ":control_go_proto",
     ],
 )
@@ -158,6 +177,7 @@ go_gapic_assembly_pkg(
 ##############################################################################
 # Python
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "py_gapic_assembly_pkg",
@@ -169,19 +189,18 @@ py_gapic_library(
     name = "control_py_gapic",
     srcs = [":control_proto"],
     grpc_service_config = "storage_control_grpc_service_config.json",
+    opt_args = [
+        "python-gapic-name=storage_control",
+        "python-gapic-namespace=google.cloud",
+        "warehouse-package-name=google-cloud-storage-control",
+    ],
     rest_numeric_enums = True,
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
-
-    ],
-    opt_args = [
-        "python-gapic-namespace=google.cloud",
-        "python-gapic-name=storage_control",
-        "warehouse-package-name=google-cloud-storage-control"
+        "//google/iam/v1:iam_policy_py_proto",
     ],
 )
-
 
 py_test(
     name = "control_py_gapic_test",
@@ -204,6 +223,7 @@ py_gapic_assembly_pkg(
 ##############################################################################
 # PHP
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "php_gapic_assembly_pkg",
@@ -222,7 +242,7 @@ php_gapic_library(
     grpc_service_config = "storage_control_grpc_service_config.json",
     migration_mode = "NEW_SURFACE_ONLY",
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_php_proto",
     ],
@@ -240,6 +260,7 @@ php_gapic_assembly_pkg(
 ##############################################################################
 # Node.js
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "nodejs_gapic_assembly_pkg",
@@ -255,7 +276,7 @@ nodejs_gapic_library(
     package = "google.storage.control.v2",
     rest_numeric_enums = True,
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [],
 )
 
@@ -270,10 +291,11 @@ nodejs_gapic_assembly_pkg(
 ##############################################################################
 # Ruby
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
-    "ruby_gapic_assembly_pkg",
     "ruby_cloud_gapic_library",
+    "ruby_gapic_assembly_pkg",
     "ruby_grpc_library",
     "ruby_proto_library",
 )
@@ -292,13 +314,11 @@ ruby_grpc_library(
 ruby_cloud_gapic_library(
     name = "control_ruby_gapic",
     srcs = [":control_proto_with_info"],
-    extra_protoc_parameters = [
-        "ruby-cloud-gem-name=google-cloud-storage-control-v2",
-    ],
+    extra_protoc_parameters = ["ruby-cloud-gem-name=google-cloud-storage-control-v2"],
     grpc_service_config = "storage_control_grpc_service_config.json",
     rest_numeric_enums = True,
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_ruby_grpc",
         ":control_ruby_proto",
@@ -318,6 +338,7 @@ ruby_gapic_assembly_pkg(
 ##############################################################################
 # C#
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "csharp_gapic_assembly_pkg",
@@ -328,7 +349,6 @@ load(
 
 csharp_proto_library(
     name = "control_csharp_proto",
-    extra_opts = [],
     deps = [":control_proto"],
 )
 
@@ -345,7 +365,7 @@ csharp_gapic_library(
     grpc_service_config = "storage_control_grpc_service_config.json",
     rest_numeric_enums = True,
     service_yaml = "storage_v2.yaml",
-    transport = "grpc",
+    transport = "grpc+rest",
     deps = [
         ":control_csharp_grpc",
         ":control_csharp_proto",
@@ -365,6 +385,7 @@ csharp_gapic_assembly_pkg(
 ##############################################################################
 # C++
 ##############################################################################
+# buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
     "cc_grpc_library",
@@ -382,4 +403,3 @@ cc_grpc_library(
     grpc_only = True,
     deps = [":control_cc_proto"],
 )
-

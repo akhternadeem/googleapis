@@ -11,6 +11,7 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "ruby_cloud_gapic_library",
     "ruby_gapic_assembly_pkg",
+    "nodejs_gapic_combined_pkg"
 )
 
 # Generates a Ruby wrapper client for metastore.
@@ -22,7 +23,7 @@ ruby_cloud_gapic_library(
     extra_protoc_parameters = [
         "ruby-cloud-gem-name=google-cloud-metastore",
         "ruby-cloud-env-prefix=METASTORE",
-        "ruby-cloud-wrapper-of=v1:0.12;v1beta:0.12",
+        "ruby-cloud-wrapper-of=v1:2.0",
         "ruby-cloud-product-url=https://cloud.google.com/dataproc-metastore/",
         "ruby-cloud-api-id=metastore.googleapis.com",
         "ruby-cloud-api-shortname=metastore",
@@ -37,5 +38,17 @@ ruby_gapic_assembly_pkg(
     name = "google-cloud-metastore-ruby",
     deps = [
         ":metastore_ruby_wrapper",
+    ],
+)
+
+nodejs_gapic_combined_pkg(
+    name = "google-cloud-metastore-nodejs",
+    default_version = "v1",
+    release_level = "stable",
+    templates_excludes = ["package.json", ".OwlBot.yaml"],
+    deps = [
+        "//google/cloud/metastore/v1:metastore-v1-nodejs",
+        "//google/cloud/metastore/v1alpha:metastore-v1alpha-nodejs",
+        "//google/cloud/metastore/v1beta:metastore-v1beta-nodejs"
     ],
 )

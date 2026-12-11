@@ -11,6 +11,7 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "ruby_cloud_gapic_library",
     "ruby_gapic_assembly_pkg",
+    "nodejs_gapic_combined_pkg"
 )
 
 # Generates a Ruby wrapper client for eventarc.
@@ -22,7 +23,7 @@ ruby_cloud_gapic_library(
     extra_protoc_parameters = [
         "ruby-cloud-gem-name=google-cloud-eventarc",
         "ruby-cloud-env-prefix=EVENTARC",
-        "ruby-cloud-wrapper-of=v1:0.9",
+        "ruby-cloud-wrapper-of=v1:2.0",
         "ruby-cloud-product-url=https://cloud.google.com/eventarc/",
         "ruby-cloud-api-id=eventarc.googleapis.com",
         "ruby-cloud-api-shortname=eventarc",
@@ -37,5 +38,15 @@ ruby_gapic_assembly_pkg(
     name = "google-cloud-eventarc-ruby",
     deps = [
         ":eventarc_ruby_wrapper",
+    ],
+)
+
+nodejs_gapic_combined_pkg(
+    name = "google-cloud-eventarc-nodejs",
+    default_version = "v1",
+    release_level = "stable",
+    templates_excludes = ["package.json", ".Owlbot.yaml"],
+    deps = [
+        "//google/cloud/eventarc/v1:eventarc-v1-nodejs"
     ],
 )

@@ -26,8 +26,11 @@ proto_library(
     srcs = [
         "build.proto",
         "condition.proto",
+        "container_status.proto",
         "execution.proto",
         "execution_template.proto",
+        "instance.proto",
+        "instance_split.proto",
         "job.proto",
         "k8s.min.proto",
         "revision.proto",
@@ -38,6 +41,8 @@ proto_library(
         "task_template.proto",
         "traffic_target.proto",
         "vendor_settings.proto",
+        "worker_pool.proto",
+        "worker_pool_revision_template.proto",
     ],
     deps = [
         "//google/api:annotations_proto",
@@ -117,6 +122,8 @@ java_gapic_test(
         "com.google.cloud.run.v2.BuildsClientTest",
         "com.google.cloud.run.v2.ExecutionsClientHttpJsonTest",
         "com.google.cloud.run.v2.ExecutionsClientTest",
+        "com.google.cloud.run.v2.InstancesClientHttpJsonTest",
+        "com.google.cloud.run.v2.InstancesClientTest",
         "com.google.cloud.run.v2.JobsClientHttpJsonTest",
         "com.google.cloud.run.v2.JobsClientTest",
         "com.google.cloud.run.v2.RevisionsClientHttpJsonTest",
@@ -125,6 +132,8 @@ java_gapic_test(
         "com.google.cloud.run.v2.ServicesClientTest",
         "com.google.cloud.run.v2.TasksClientHttpJsonTest",
         "com.google.cloud.run.v2.TasksClientTest",
+        "com.google.cloud.run.v2.WorkerPoolsClientHttpJsonTest",
+        "com.google.cloud.run.v2.WorkerPoolsClientTest",
     ],
     runtime_deps = [":run_java_gapic_test"],
 )
@@ -150,12 +159,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "run_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/run/apiv2/runpb",
     protos = [":run_proto"],
     deps = [
@@ -379,7 +387,6 @@ load(
 
 csharp_proto_library(
     name = "run_csharp_proto",
-    extra_opts = [],
     deps = [":run_proto"],
 )
 

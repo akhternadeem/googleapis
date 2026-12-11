@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ import "google/ads/searchads360/v0/enums/ad_serving_optimization_status.proto";
 import "google/ads/searchads360/v0/enums/advertising_channel_sub_type.proto";
 import "google/ads/searchads360/v0/enums/advertising_channel_type.proto";
 import "google/ads/searchads360/v0/enums/asset_field_type.proto";
+import "google/ads/searchads360/v0/enums/asset_set_type.proto";
 import "google/ads/searchads360/v0/enums/bidding_strategy_system_status.proto";
 import "google/ads/searchads360/v0/enums/bidding_strategy_type.proto";
 import "google/ads/searchads360/v0/enums/campaign_serving_status.proto";
@@ -98,11 +99,13 @@ message Campaign {
     optional string sales_country = 6;
 
     // Feed label of products to include in the campaign.
-    // Only one of feed_label or sales_country can be set.
-    // If used instead of sales_country, the feed_label field accepts country
-    // codes in the same format for example: 'XX'.
-    // Otherwise can be any string used for feed label in Google Merchant
-    // Center.
+    // Valid feed labels may contain a maximum of 20 characters including
+    // uppercase letters, numbers, hyphens, and underscores.
+    // If you previously used the deprecated `sales_country` in the two-letter
+    // country code (`XX`) format, the `feed_label` field should be used
+    // instead. For more information see the
+    // [feed label](//support.google.com/merchants/answer/12453549)
+    // support article.
     string feed_label = 10;
 
     // Priority of the campaign. Campaigns with numerically higher priorities
@@ -360,6 +363,10 @@ message Campaign {
   // only be set for Performance Max campaigns, where the default value is
   // false.
   optional bool url_expansion_opt_out = 72;
+
+  // Output only. Types of feeds that are attached directly to this campaign.
+  repeated google.ads.searchads360.v0.enums.AssetSetTypeEnum.AssetSetType
+      feed_types = 103 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // The bidding strategy for the campaign.
   //

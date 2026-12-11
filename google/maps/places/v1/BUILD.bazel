@@ -29,7 +29,7 @@ load(
     "csharp_proto_library",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
     "java_gapic_assembly_gradle_pkg",
     "java_gapic_library",
     "java_gapic_test",
@@ -55,6 +55,7 @@ load("@rules_proto//proto:defs.bzl", "proto_library")
 proto_library(
     name = "places_proto",
     srcs = [
+        "address_descriptor.proto",
         "attribution.proto",
         "content_block.proto",
         "contextual_content.proto",
@@ -71,6 +72,7 @@ proto_library(
         "route_modifiers.proto",
         "routing_preference.proto",
         "routing_summary.proto",
+        "transit.proto",
         "travel_mode.proto",
     ],
     deps = [
@@ -80,9 +82,11 @@ proto_library(
         "//google/api:resource_proto",
         "//google/geo/type:viewport_proto",
         "//google/type:date_proto",
+        "//google/type:datetime_proto",
         "//google/type:latlng_proto",
         "//google/type:localized_text_proto",
         "//google/type:money_proto",
+        "//google/type:postal_address_proto",
         "@com_google_protobuf//:duration_proto",
         "@com_google_protobuf//:timestamp_proto",
     ],
@@ -156,7 +160,6 @@ java_gapic_test(
 # Open Source Packages
 java_gapic_assembly_gradle_pkg(
     name = "google-cloud-maps-places-v1-java",
-    include_samples = True,
     transport = "grpc+rest",
     deps = [
         ":places_java_gapic",
@@ -177,18 +180,19 @@ load(
     "go_proto_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "places_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/maps/places/apiv1/placespb",
     protos = [":places_proto"],
     deps = [
         "//google/api:annotations_go_proto",
         "//google/geo/type:viewport_go_proto",
         "//google/type:date_go_proto",
+        "//google/type:datetime_go_proto",
         "//google/type:latlng_go_proto",
         "//google/type:localized_text_go_proto",
         "//google/type:money_go_proto",
+        "//google/type:postaladdress_go_proto",
     ],
 )
 
@@ -235,7 +239,10 @@ py_gapic_library(
     name = "places_py_gapic",
     srcs = [":places_proto"],
     grpc_service_config = "places_grpc_service_config.json",
-    opt_args = ["proto-plus-deps=google.geo.type"],
+    opt_args = [
+        "autogen-snippets=False",
+        "proto-plus-deps=google.geo.type",
+    ],
     rest_numeric_enums = True,
     service_yaml = "places_v1.yaml",
     transport = "grpc+rest",

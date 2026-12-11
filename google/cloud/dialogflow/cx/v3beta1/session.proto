@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -31,13 +31,13 @@ import "google/cloud/dialogflow/cx/v3beta1/page.proto";
 import "google/cloud/dialogflow/cx/v3beta1/response_message.proto";
 import "google/cloud/dialogflow/cx/v3beta1/session_entity_type.proto";
 import "google/cloud/dialogflow/cx/v3beta1/tool_call.proto";
+import "google/cloud/dialogflow/cx/v3beta1/trace.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/struct.proto";
 import "google/rpc/status.proto";
 import "google/type/latlng.proto";
 
-option cc_enable_arenas = true;
 option csharp_namespace = "Google.Cloud.Dialogflow.Cx.V3Beta1";
 option go_package = "cloud.google.com/go/dialogflow/cx/apiv3beta1/cxpb;cxpb";
 option java_multiple_files = true;
@@ -250,6 +250,12 @@ message DetectIntentRequest {
 
   // Instructs the speech synthesizer how to generate the output audio.
   OutputAudioConfig output_audio_config = 4;
+
+  // Optional. Specifies which fields in the
+  // [QueryResult][google.cloud.dialogflow.cx.v3beta1.QueryResult] to return. If
+  // not set, the default is DETECT_INTENT_RESPONSE_VIEW_FULL.
+  DetectIntentResponseView response_view = 9
+      [(google.api.field_behavior) = OPTIONAL];
 }
 
 // The message returned from the DetectIntent method.
@@ -373,6 +379,12 @@ message StreamingDetectIntentRequest {
 
   // If true, `StreamingDetectIntentResponse.debugging_info` will get populated.
   bool enable_debugging_info = 8;
+
+  // Optional. Specifies which fields in the
+  // [QueryResult][google.cloud.dialogflow.cx.v3beta1.QueryResult] to return. If
+  // not set, the default is DETECT_INTENT_RESPONSE_VIEW_FULL.
+  DetectIntentResponseView response_view = 16
+      [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Cloud conversation info for easier debugging.
@@ -447,27 +459,22 @@ message CloudConversationDebuggingInfo {
 // [StreamingDetectIntent][google.cloud.dialogflow.cx.v3beta1.Sessions.StreamingDetectIntent]
 // method.
 //
-// Multiple response messages (N) can be returned in order.
-//
-// The first (N-1) responses set either the `recognition_result` or
-// `detect_intent_response` field, depending on the request:
+// Multiple response messages can be returned in order:
 //
 // *   If the `StreamingDetectIntentRequest.query_input.audio` field was
-//     set, and the `StreamingDetectIntentRequest.enable_partial_response`
-//     field was false, the `recognition_result` field is populated for each
-//     of the (N-1) responses.
-//     See the
-//     [StreamingRecognitionResult][google.cloud.dialogflow.cx.v3beta1.StreamingRecognitionResult]
-//     message for details about the result message sequence.
+//     set, the first M messages contain `recognition_result`.
+//     Each `recognition_result` represents a more complete transcript of what
+//     the user said. The last `recognition_result` has `is_final` set to
+//     `true`.
 //
 // *   If the `StreamingDetectIntentRequest.enable_partial_response` field was
 //     true, the `detect_intent_response` field is populated for each
-//     of the (N-1) responses, where 1 <= N <= 4.
+//     of the following N responses, where 0 <= N <= 5.
 //     These responses set the
 //     [DetectIntentResponse.response_type][google.cloud.dialogflow.cx.v3beta1.DetectIntentResponse.response_type]
 //     field to `PARTIAL`.
 //
-// For the final Nth response message, the `detect_intent_response` is fully
+// For the last response message, the `detect_intent_response` is fully
 // populated, and
 // [DetectIntentResponse.response_type][google.cloud.dialogflow.cx.v3beta1.DetectIntentResponse.response_type]
 // is set to `FINAL`.
@@ -642,6 +649,15 @@ message QueryParameters {
   // use parameter value.
   google.protobuf.Struct parameters = 5;
 
+  // Scope for the parameters. If not specified, parameters will be treated as
+  // session parameters. Parameters with custom scope will not be put into
+  // [session
+  // parameters][google.cloud.dialogflow.cx.v3beta1.SessionInfo.parameters].
+  //
+  // You can reference the parameters with custom scope in the agent with the
+  // following format: $parameter-scope.params.parameter-id.
+  string parameter_scope = 12;
+
   // The unique identifier of the
   // [page][google.cloud.dialogflow.cx.v3beta1.Page] to override the [current
   // page][QueryResult.current_page] in the session.
@@ -690,10 +706,10 @@ message QueryParameters {
     type: "dialogflow.googleapis.com/Version"
   }];
 
-  // Optional. Start the session with the specified
-  // [playbook][google.cloud.dialogflow.cx.v3beta1.Playbook]. You can only
-  // specify the playbook at the beginning of the session. Otherwise, an error
-  // will be thrown.
+  // Optional. The unique identifier of the
+  // [playbook][google.cloud.dialogflow.cx.v3beta1.Playbook] to start or
+  // continue the session with. If `current_playbook` is specified, the previous
+  // state of the session will be ignored by Dialogflow.
   //
   // Format:
   // `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
@@ -758,15 +774,24 @@ message QueryParameters {
   // DetectIntentResponse.query_result.data_store_connection_signals
   // will be filled with data that can help evaluations.
   bool populate_data_store_connection_signals = 25
-      [(google.api.field_behavior) = OPTIONAL];
+      [deprecated = true, (google.api.field_behavior) = OPTIONAL];
 }
 
 // Search configuration for UCS search queries.
 message SearchConfig {
   // Optional. Boosting configuration for the datastores.
+  //
+  // Maps from datastore name to their boost configuration. Do not specify more
+  // than one BoostSpecs for each datastore name. If multiple BoostSpecs are
+  // provided for the same datastore name, the behavior is undefined.
   repeated BoostSpecs boost_specs = 1 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. Filter configuration for the datastores.
+  //
+  // Maps from datastore name to the filter expression for that datastore. Do
+  // not specify more than one FilterSpecs for each datastore name. If multiple
+  // FilterSpecs are provided for the same datastore name, the behavior is
+  // undefined.
   repeated FilterSpecs filter_specs = 2
       [(google.api.field_behavior) = OPTIONAL];
 }
@@ -890,8 +915,8 @@ message BoostSpec {
   }
 
   // Optional. Condition boost specifications. If a document matches multiple
-  // conditions in the specifictions, boost scores from these specifications are
-  // all applied and combined in a non-linear way. Maximum number of
+  // conditions in the specifications, boost scores from these specifications
+  // are all applied and combined in a non-linear way. Maximum number of
   // specifications is 20.
   repeated ConditionBoostSpec condition_boost_specs = 1
       [(google.api.field_behavior) = OPTIONAL];
@@ -1140,10 +1165,15 @@ message QueryResult {
   bool allow_answer_feedback = 32;
 
   // Optional. Data store connection feature output signals.
-  // Filled only when data stores are involved in serving the query and
-  // DetectIntentRequest.populate_data_store_connection_signals is set to true
-  // in the request.
+  // Filled only when data stores are involved in serving the query.
   DataStoreConnectionSignals data_store_connection_signals = 35
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Contains the sequence of trace blocks from the current
+  // conversation turn. Trace blocks are ordered chronologically and contain
+  // detailed traces of runtime behavior such as tool calls, LLM calls, flow and
+  // playbook invocations, agent utterances and user utterances.
+  repeated TraceBlock trace_blocks = 37
       [(google.api.field_behavior) = OPTIONAL];
 }
 
@@ -1391,10 +1421,36 @@ message FulfillIntentResponse {
 // user's attitude as positive, negative, or neutral.
 message SentimentAnalysisResult {
   // Sentiment score between -1.0 (negative sentiment) and 1.0 (positive
-  // sentiment).
+  //  sentiment).
   float score = 1;
 
   // A non-negative number in the [0, +inf) range, which represents the absolute
   // magnitude of sentiment, regardless of score (positive or negative).
   float magnitude = 2;
+}
+
+// The response view specifies which fields in the
+// [QueryResult][google.cloud.dialogflow.cx.v3beta1.QueryResult] to return.
+enum DetectIntentResponseView {
+  // Not specified. `DETECT_INTENT_RESPONSE_VIEW_DEFAULT` will be used.
+  DETECT_INTENT_RESPONSE_VIEW_UNSPECIFIED = 0;
+
+  // Full response view includes all fields.
+  DETECT_INTENT_RESPONSE_VIEW_FULL = 1;
+
+  // Basic response view omits the following fields:
+  // -
+  // [QueryResult.diagnostic_info][google.cloud.dialogflow.cx.v3beta1.QueryResult.diagnostic_info]
+  // -
+  // [QueryResult.generative_info][google.cloud.dialogflow.cx.v3beta1.QueryResult.generative_info]
+  // -
+  // [QueryResult.trace_blocks][google.cloud.dialogflow.cx.v3beta1.QueryResult.trace_blocks]
+  // -
+  // [QueryResult.data_store_connection_signals][google.cloud.dialogflow.cx.v3beta1.QueryResult.data_store_connection_signals]
+  DETECT_INTENT_RESPONSE_VIEW_BASIC = 2;
+
+  // Default response view omits the following fields:
+  // -
+  // [QueryResult.trace_blocks][google.cloud.dialogflow.cx.v3beta1.QueryResult.trace_blocks]
+  DETECT_INTENT_RESPONSE_VIEW_DEFAULT = 3;
 }

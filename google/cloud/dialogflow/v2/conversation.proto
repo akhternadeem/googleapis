@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -37,6 +37,10 @@ option (google.api.resource_definition) = {
   type: "discoveryengine.googleapis.com/DataStore"
   pattern: "projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}"
   pattern: "projects/{project}/locations/{location}/dataStores/{data_store}"
+};
+option (google.api.resource_definition) = {
+  type: "ces.googleapis.com/Tool"
+  pattern: "projects/{project}/locations/{location}/apps/{app}/tools/{tool}"
 };
 
 // Service for managing
@@ -117,6 +121,17 @@ service Conversations {
     option (google.api.method_signature) = "name";
   }
 
+  // Data ingestion API.
+  // Ingests context references for an existing conversation.
+  rpc IngestContextReferences(IngestContextReferencesRequest)
+      returns (IngestContextReferencesResponse) {
+    option (google.api.http) = {
+      post: "/v2/{conversation=projects/*/locations/*/conversations/*}:ingestContextReferences"
+      body: "*"
+    };
+    option (google.api.method_signature) = "conversation,context_references";
+  }
+
   // Lists messages that belong to a given conversation.
   // `messages` are ordered by `create_time` in descending order. To fetch
   // updates without duplication, send request with filter
@@ -192,6 +207,22 @@ service Conversations {
       }
     };
   }
+
+  // Generates all the suggestions using generators configured in the
+  // conversation profile. A generator is used only if its trigger event is
+  // matched.
+  rpc GenerateSuggestions(GenerateSuggestionsRequest)
+      returns (GenerateSuggestionsResponse) {
+    option (google.api.http) = {
+      post: "/v2/{conversation=projects/*/conversations/*}/suggestions:generate"
+      body: "*"
+      additional_bindings {
+        post: "/v2/{conversation=projects/*/locations/*/conversations/*}/suggestions:generate"
+        body: "*"
+      }
+    };
+    option (google.api.method_signature) = "conversation";
+  }
 }
 
 // Represents a conversation.
@@ -221,7 +252,7 @@ message Conversation {
 
   // Enumeration of the different conversation stages a conversation can be in.
   // Reference:
-  // https://cloud.google.com/dialogflow/priv/docs/contact-center/basics#stages
+  // https://cloud.google.com/agent-assist/docs/basics#conversation_stages
   enum ConversationStage {
     // Unknown. Should never be used after a conversation is successfully
     // created.
@@ -234,6 +265,137 @@ message Conversation {
     // The conversation should not provide responses, just listen and provide
     // suggestions.
     HUMAN_ASSIST_STAGE = 2;
+  }
+
+  // The information about phone calls connected via phone gateway to the
+  // conversation.
+  message TelephonyConnectionInfo {
+    // The SIP headers from the initial SIP INVITE.
+    message SipHeader {
+      // Optional. The name of the header.
+      string name = 1 [(google.api.field_behavior) = OPTIONAL];
+
+      // Optional. The value of the header.
+      string value = 2 [(google.api.field_behavior) = OPTIONAL];
+    }
+
+    // The mime content from the initial SIP INVITE.
+    message MimeContent {
+      // Optional. The mime type of the content.
+      string mime_type = 1 [(google.api.field_behavior) = OPTIONAL];
+
+      // Optional. The content payload.
+      bytes content = 2 [(google.api.field_behavior) = OPTIONAL];
+    }
+
+    // Output only. The number dialed to connect this call in E.164 format.
+    string dialed_number = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Optional. SDP of the call. It's initially the SDP answer to the incoming
+    // call, but maybe later updated for the purpose of making the link active,
+    // etc.
+    string sdp = 5 [(google.api.field_behavior) = OPTIONAL];
+
+    // Output only. The SIP headers from the initial SIP INVITE.
+    repeated SipHeader sip_headers = 12
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. The mime content from the initial SIP INVITE.
+    repeated MimeContent extra_mime_contents = 13
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // Represents a section of ingested context information.
+  message ContextReference {
+    // Contents ingested.
+    message ContextContent {
+      // Represents the format of the ingested string.
+      enum ContentFormat {
+        // Unspecified content format.
+        CONTENT_FORMAT_UNSPECIFIED = 0;
+
+        // Content was provided in JSON format.
+        JSON = 1;
+
+        // Content was provided as plain text.
+        PLAIN_TEXT = 2;
+      }
+
+      // Required. The information ingested in a single request.
+      string content = 1 [(google.api.field_behavior) = REQUIRED];
+
+      // Required. The format of the ingested string.
+      ContentFormat content_format = 2 [(google.api.field_behavior) = REQUIRED];
+
+      // Output only. The time when this information was incorporated into the
+      // relevant context reference.
+      google.protobuf.Timestamp ingestion_time = 3
+          [(google.api.field_behavior) = OUTPUT_ONLY];
+
+      // If the context content was generated from a tool call, specify the
+      // answer record associated with the tool call.
+      // Format: `projects/<Project ID>/locations/<Location
+      // ID>/answerRecords/<Answer Record ID>`.
+      string answer_record = 4;
+    }
+
+    // Represents the mode in which context reference contents are updated.
+    enum UpdateMode {
+      // Unspecified update mode.
+      UPDATE_MODE_UNSPECIFIED = 0;
+
+      // Context content updates are applied in append mode.
+      APPEND = 1;
+
+      // Context content updates are applied in overwrite mode.
+      OVERWRITE = 2;
+    }
+
+    // Required. The list of content updates for a context reference.
+    repeated ContextContent context_contents = 1
+        [(google.api.field_behavior) = REQUIRED];
+
+    // Required. The mode in which context reference contents are updated.
+    UpdateMode update_mode = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // Optional. The language of the information ingested, defaults to "en-US"
+    // if not set.
+    string language_code = 3 [(google.api.field_behavior) = OPTIONAL];
+
+    // Output only. The time the context reference was first created.
+    google.protobuf.Timestamp create_time = 4
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+
+  // Represents the context of a generator.
+  message GeneratorContext {
+    // The available generator types.
+    enum GeneratorType {
+      // Unspecified generator type.
+      GENERATOR_TYPE_UNSPECIFIED = 0;
+
+      // Free form generator type.
+      FREE_FORM = 1;
+
+      // Agent coaching generator type.
+      AGENT_COACHING = 2;
+
+      // Summarization generator type.
+      SUMMARIZATION = 3;
+
+      // Translation generator type.
+      TRANSLATION = 4;
+
+      // Agent feedback generator type.
+      AGENT_FEEDBACK = 5;
+
+      // Customer message generation generator type.
+      CUSTOMER_MESSAGE_GENERATION = 6;
+    }
+
+    // Output only. The type of the generator.
+    GeneratorType generator_type = 1
+        [(google.api.field_behavior) = OUTPUT_ONLY];
   }
 
   // Output only. Identifier. The unique identifier of this conversation.
@@ -290,6 +452,27 @@ message Conversation {
   // [ConversationStage.HUMAN_ASSIST_STAGE][google.cloud.dialogflow.v2.Conversation.ConversationStage.HUMAN_ASSIST_STAGE].
   ConversationStage conversation_stage = 7
       [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. The telephony connection information.
+  TelephonyConnectionInfo telephony_connection_info = 10
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Optional. Output only. The initial conversation profile to be used to
+  // configure this conversation, which is a copy of the conversation profile
+  // config read at conversation creation time.
+  ConversationProfile initial_conversation_profile = 15 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Output only. The context reference updates provided by external systems.
+  map<string, ContextReference> ingested_context_references = 17
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. A map with generator name as key and generator context as
+  // value.
+  map<string, GeneratorContext> initial_generator_contexts = 18
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // The request message for
@@ -437,8 +620,37 @@ message ListMessagesResponse {
 // Represents a phone number for telephony integration. It allows for connecting
 // a particular conversation over telephony.
 message ConversationPhoneNumber {
+  // Output only. Desired country code for the phone number.
+  int32 country_code = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Output only. The phone number to connect to this conversation.
   string phone_number = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// The request message for [ConversationsService.IngestContextReferences][].
+message IngestContextReferencesRequest {
+  // Required. Resource identifier of the conversation to ingest context
+  // information for. Format: `projects/<Project ID>/locations/<Location
+  // ID>/conversations/<Conversation ID>`.
+  string conversation = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "dialogflow.googleapis.com/Conversation"
+    }
+  ];
+
+  // Required. The context references to ingest. The key is the name of the
+  // context reference and the value contains the contents of the context
+  // reference. The key is used to incorporate ingested context references to
+  // enhance the generator.
+  map<string, Conversation.ContextReference> context_references = 2
+      [(google.api.field_behavior) = REQUIRED];
+}
+
+// The response message for [ConversationsService.IngestContextReferences][].
+message IngestContextReferencesResponse {
+  // All context references ingested.
+  map<string, Conversation.ContextReference> ingested_context_references = 1;
 }
 
 // The request message for
@@ -483,6 +695,15 @@ message SuggestConversationSummaryRequest {
 message SuggestConversationSummaryResponse {
   // Generated summary for a conversation.
   message Summary {
+    // A component of the generated summary.
+    message SummarySection {
+      // Output only. Name of the section.
+      string section = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+      // Output only. Summary text for the section.
+      string summary = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+    }
+
     // The summary content that is concatenated into one string.
     string text = 1;
 
@@ -490,6 +711,10 @@ message SuggestConversationSummaryResponse {
     // section's name and the value is the section's content. There is no
     // specific format for the key or value.
     map<string, string> text_sections = 4;
+
+    // Same as text_sections, but in an order that is consistent with the order
+    // of the sections in the generator.
+    repeated SummarySection sorted_text_sections = 6;
 
     // The name of the answer record. Format:
     // "projects/<Project ID>/answerRecords/<Answer Record ID>"
@@ -515,9 +740,11 @@ message SuggestConversationSummaryResponse {
   }];
 
   // Number of messages prior to and including
-  // [last_conversation_message][] used to compile the suggestion. It may be
-  // smaller than the [SuggestSummaryRequest.context_size][] field in the
-  // request if there weren't that many messages in the conversation.
+  // [latest_message][google.cloud.dialogflow.v2.SuggestConversationSummaryResponse.latest_message]
+  // used to compile the suggestion. It may be smaller than the
+  // [SuggestConversationSummaryRequest.context_size][google.cloud.dialogflow.v2.SuggestConversationSummaryRequest.context_size]
+  // field in the request if there weren't that many messages in the
+  // conversation.
   int32 context_size = 3;
 }
 
@@ -601,9 +828,11 @@ message GenerateStatelessSummaryResponse {
   }];
 
   // Number of messages prior to and including
-  // [last_conversation_message][] used to compile the suggestion. It may be
-  // smaller than the [GenerateStatelessSummaryRequest.context_size][] field in
-  // the request if there weren't that many messages in the conversation.
+  // [latest_message][google.cloud.dialogflow.v2.GenerateStatelessSummaryResponse.latest_message]
+  // used to compile the suggestion. It may be smaller than the
+  // [GenerateStatelessSummaryRequest.max_context_size][google.cloud.dialogflow.v2.GenerateStatelessSummaryRequest.max_context_size]
+  // field in the request if there weren't that many messages in the
+  // conversation.
   int32 context_size = 3;
 }
 
@@ -630,6 +859,13 @@ message GenerateStatelessSuggestionRequest {
     string generator_name = 3;
   }
 
+  // Optional. A section of ingested context information. The key is the name of
+  // the context reference and the value contains the contents of the context
+  // reference. The key is used to incorporate ingested context references to
+  // enhance the generator.
+  map<string, Conversation.ContextReference> context_references = 4
+      [(google.api.field_behavior) = OPTIONAL];
+
   // Optional. Context of the conversation, including transcripts.
   ConversationContext conversation_context = 5
       [(google.api.field_behavior) = OPTIONAL];
@@ -638,6 +874,16 @@ message GenerateStatelessSuggestionRequest {
   // it's trigger event is included here.
   repeated TriggerEvent trigger_events = 6
       [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Name of the CX SecuritySettings which is used to redact generated
+  // response. If this field is empty, try to fetch v2 security_settings, which
+  // is a project level setting. If this field is empty and no v2
+  // security_settings set up in this project, no redaction will be done.
+  //
+  // Format:
+  // `projects/<Project ID>/locations/<Location ID>/securitySettings/<Security
+  // Settings ID>`.
+  string security_settings = 8 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // The response message for
@@ -719,7 +965,20 @@ message SearchKnowledgeRequest {
             // The control points used to define the curve. The curve defined
             // through these control points can only be monotonically increasing
             // or decreasing(constant values are acceptable).
-            message ControlPoint {}
+            message ControlPoint {
+              // Optional. Can be one of:
+              // 1. The numerical field value.
+              // 2. The duration spec for freshness:
+              // The value must be formatted as an XSD `dayTimeDuration` value
+              // (a restricted subset of an ISO 8601 duration value). The
+              // pattern for this is: `[nD][T[nH][nM][nS]]`.
+              string attribute_value = 1
+                  [(google.api.field_behavior) = OPTIONAL];
+
+              // Optional. The value between -1 to 1 by which to boost the score
+              // if the attribute_value evaluates to the value specified above.
+              float boost_amount = 2 [(google.api.field_behavior) = OPTIONAL];
+            }
 
             // Optional. The name of the field whose value will be used to
             // determine the boost amount.
@@ -783,7 +1042,7 @@ message SearchKnowledgeRequest {
         }
 
         // Optional. Condition boost specifications. If a document matches
-        // multiple conditions in the specifictions, boost scores from these
+        // multiple conditions in the specifications, boost scores from these
         // specifications are all applied and combined in a non-linear way.
         // Maximum number of specifications is 20.
         repeated ConditionBoostSpec condition_boost_specs = 1
@@ -820,10 +1079,19 @@ message SearchKnowledgeRequest {
     }
 
     // Optional. Boost specifications for data stores.
+    //
+    // Maps from datastore name to their boost configuration. Do not specify
+    // more than one BoostSpecs for each datastore name. If multiple BoostSpecs
+    // are provided for the same datastore name, the behavior is undefined.
     repeated BoostSpecs boost_specs = 1
         [(google.api.field_behavior) = OPTIONAL];
 
     // Optional. Filter specification for data store queries.
+    //
+    // TMaps from datastore name to the filter expression for that datastore. Do
+    // not specify more than one FilterSpecs for each datastore name. If
+    // multiple FilterSpecs are provided for the same datastore name, the
+    // behavior is undefined.
     repeated FilterSpecs filter_specs = 2
         [(google.api.field_behavior) = OPTIONAL];
   }
@@ -906,6 +1174,40 @@ message SearchKnowledgeRequest {
   bool exact_search = 14 [(google.api.field_behavior) = OPTIONAL];
 }
 
+// Debug information related to SearchKnowledge feature.
+message SearchKnowledgeDebugInfo {
+  // Configured behaviors for SearchKnowledge.
+  message SearchKnowledgeBehavior {
+    // Whether data store agent rewriter was turned on for the request.
+    bool answer_generation_rewriter_on = 1;
+
+    // Whether end_user_metadata is included in the data store agent call.
+    bool end_user_metadata_included = 2;
+
+    // This field indicates whether third party connectors are enabled for the
+    // project. Note that this field only indicates if the project is
+    // allowlisted for connectors.
+    bool third_party_connector_allowed = 4;
+  }
+
+  // Response reason from datastore which indicates data serving status or
+  // answer quality degradation.
+  DatastoreResponseReason datastore_response_reason = 1;
+
+  // Configured behaviors for SearchKnowledge.
+  SearchKnowledgeBehavior search_knowledge_behavior = 2;
+
+  // Information about parameters ingested for search knowledge.
+  IngestedContextReferenceDebugInfo ingested_context_reference_debug_info = 3;
+
+  // The latency of the service.
+  ServiceLatency service_latency = 4;
+
+  // Optional. Debug info from the Customer Engagement Suite (CES) execution.
+  google.protobuf.Struct ces_debug_info = 5
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
 // The response message for
 // [Conversations.SearchKnowledge][google.cloud.dialogflow.v2.Conversations.SearchKnowledge].
 message SearchKnowledgeResponse {
@@ -915,6 +1217,9 @@ message SearchKnowledgeResponse {
 
   // The rewritten query used to search knowledge.
   string rewritten_query = 3;
+
+  // Debug info for SearchKnowledge.
+  SearchKnowledgeDebugInfo search_knowledge_debug_info = 4;
 }
 
 // Represents a SearchKnowledge answer.
@@ -932,6 +1237,12 @@ message SearchKnowledgeAnswer {
 
     // The answer is from intent matching.
     INTENT = 3;
+
+    // The answer is from Playbook.
+    PLAYBOOK = 4;
+
+    // The answer is from event.
+    EVENT = 5;
   }
 
   // The sources of the answers.
@@ -962,5 +1273,39 @@ message SearchKnowledgeAnswer {
   // The name of the answer record.
   // Format: `projects/<Project ID>/locations/<location ID>/answer
   // Records/<Answer Record ID>`
-  string answer_record = 5;
+  string answer_record = 5 [(google.api.resource_reference) = {
+    type: "dialogflow.googleapis.com/AnswerRecord"
+  }];
+}
+
+// The request message for
+// [Conversations.GenerateSuggestions][google.cloud.dialogflow.v2.Conversations.GenerateSuggestions].
+message GenerateSuggestionsRequest {
+  // Required. The conversation for which the suggestions are generated. Format:
+  // `projects/<Project ID>/locations/<Location
+  // ID>/conversations/<Conversation ID>`.
+  //
+  // The conversation must be created with a conversation profile which has
+  // generators configured in it to be able to get suggestions.
+  string conversation = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "dialogflow.googleapis.com/Conversation"
+    }
+  ];
+
+  // Optional. The name of the latest conversation message for which the request
+  // is triggered. Format: `projects/<Project ID>/locations/<Location
+  // ID>/conversations/<Conversation ID>/messages/<Message ID>`.
+  string latest_message = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {
+      type: "dialogflow.googleapis.com/Message"
+    }
+  ];
+
+  // Optional. A list of trigger events. Only generators configured in the
+  // conversation_profile whose trigger_event is listed here will be triggered.
+  repeated TriggerEvent trigger_events = 3
+      [(google.api.field_behavior) = OPTIONAL];
 }

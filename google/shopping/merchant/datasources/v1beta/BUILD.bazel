@@ -34,6 +34,7 @@ proto_library(
         "//google/api:client_proto",
         "//google/api:field_behavior_proto",
         "//google/api:resource_proto",
+        "//google/shopping/type:type_proto",  # Manual fix. Original :types_proto
         "//google/type:dayofweek_proto",
         "//google/type:timeofday_proto",
         "@com_google_protobuf//:empty_proto",
@@ -65,7 +66,10 @@ load(
 
 java_proto_library(
     name = "datasources_java_proto",
-    deps = [":datasources_proto"],
+    deps = [
+        ":datasources_proto",
+        "//google/shopping/type:type_proto",  # Added manually
+    ],
 )
 
 java_grpc_library(
@@ -88,6 +92,7 @@ java_gapic_library(
     deps = [
         ":datasources_java_proto",
         "//google/api:api_java_proto",
+        "//google/shopping/type:type_java_proto",  # Added manually
     ],
 )
 
@@ -112,6 +117,8 @@ java_gapic_assembly_gradle_pkg(
         ":datasources_java_grpc",
         ":datasources_java_proto",
         ":datasources_proto",
+        "//google/api:api_java_proto",  # Added manually
+        "//google/shopping/type:type_java_proto",  # Added manually
     ],
 )
 
@@ -123,16 +130,16 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "datasources_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/shopping/merchant/datasources/apiv1beta/datasourcespb",
     protos = [":datasources_proto"],
     deps = [
         "//google/api:annotations_go_proto",
+        "//google/shopping/type:type_go_proto",  # Manual fix
         "//google/type:dayofweek_go_proto",
         "//google/type:timeofday_go_proto",
     ],
@@ -173,7 +180,15 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "py_gapic_assembly_pkg",
     "py_gapic_library",
+    "py_import",
     "py_test",
+)
+
+py_import(
+    name = "shopping_type",
+    srcs = [
+        "//google/shopping/type:type_py_gapic",
+    ],
 )
 
 py_gapic_library(
@@ -181,6 +196,7 @@ py_gapic_library(
     srcs = [":datasources_proto"],
     grpc_service_config = "datasources_grpc_service_config.json",
     opt_args = [
+        "proto-plus-deps=google.shopping.type",  # Added manually
         "python-gapic-name=merchant_datasources",
         "python-gapic-namespace=google.shopping",
     ],
@@ -188,6 +204,7 @@ py_gapic_library(
     service_yaml = "merchantapi_v1beta.yaml",
     transport = "grpc+rest",
     deps = [
+        ":shopping_type",  # Added manually
     ],
 )
 
@@ -275,6 +292,7 @@ nodejs_gapic_assembly_pkg(
     deps = [
         ":datasources_nodejs_gapic",
         ":datasources_proto",
+        "//google/shopping/type:type_proto",  # Added manually
     ],
 )
 
@@ -304,7 +322,10 @@ ruby_grpc_library(
 ruby_cloud_gapic_library(
     name = "datasources_ruby_gapic",
     srcs = [":datasources_proto_with_info"],
-    extra_protoc_parameters = ["ruby-cloud-gem-name=google-shopping-merchant-data_sources-v1beta"],
+    extra_protoc_parameters = [
+        "ruby-cloud-extra-dependencies=google-shopping-type=>0.0+<2.a",
+        "ruby-cloud-gem-name=google-shopping-merchant-data_sources-v1beta",
+    ],
     grpc_service_config = "datasources_grpc_service_config.json",
     rest_numeric_enums = True,
     service_yaml = "merchantapi_v1beta.yaml",

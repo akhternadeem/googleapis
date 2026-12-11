@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -106,6 +106,8 @@ message InputAudioConfig {
   // Support](https://cloud.google.com/dialogflow/docs/reference/language)
   // for a list of the currently supported language codes. Note that queries in
   // the same session do not necessarily need to specify the same language.
+  // If not set, the language is inferred from the
+  // [ConversationProfile.stt_config][google.cloud.dialogflow.v2.ConversationProfile.stt_config].
   string language_code = 3 [(google.api.field_behavior) = REQUIRED];
 
   // If `true`, Dialogflow returns
@@ -155,6 +157,12 @@ message InputAudioConfig {
   // Note: When specified, InputAudioConfig.single_utterance takes precedence
   // over StreamingDetectIntentRequest.single_utterance.
   bool single_utterance = 8;
+
+  // Optional. If `true`, responses with voice activity speech events will be
+  // returned as they are detected.
+  // Note: This setting is relevant only for streaming methods.
+  bool enable_voice_activity_events = 27
+      [(google.api.field_behavior) = OPTIONAL];
 
   // Only used in
   // [Participants.AnalyzeContent][google.cloud.dialogflow.v2.Participants.AnalyzeContent]
@@ -226,6 +234,39 @@ message SynthesizeSpeechConfig {
 
   // Optional. The desired voice of the synthesized audio.
   VoiceSelectionParams voice = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The custom pronunciations for the synthesized audio.
+  repeated CustomPronunciationParams pronunciations = 6
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Pronunciation customization for a phrase.
+message CustomPronunciationParams {
+  // The phonetic encoding of the phrase.
+  enum PhoneticEncoding {
+    // Not specified.
+    PHONETIC_ENCODING_UNSPECIFIED = 0;
+
+    // IPA, such as apple -> ˈæpəl.
+    // https://en.wikipedia.org/wiki/International_Phonetic_Alphabet
+    PHONETIC_ENCODING_IPA = 1;
+
+    // X-SAMPA, such as apple -> "{p@l".
+    // https://en.wikipedia.org/wiki/X-SAMPA
+    PHONETIC_ENCODING_X_SAMPA = 2;
+  }
+
+  // The phrase to which the customization is applied.
+  // The phrase can be multiple words, such as proper nouns, but shouldn't span
+  // the length of the sentence.
+  string phrase = 1;
+
+  // The phonetic encoding of the phrase.
+  PhoneticEncoding phonetic_encoding = 2;
+
+  // The pronunciation of the phrase. This must be in the phonetic encoding
+  // specified above.
+  string pronunciation = 3;
 }
 
 // Instructs the speech synthesizer on how to generate the output audio content.
@@ -292,6 +333,8 @@ message SpeechToTextConfig {
   string model = 2;
 
   // List of names of Cloud Speech phrase sets that are used for transcription.
+  // For phrase set limitations, please refer to [Cloud Speech API quotas and
+  // limits](https://cloud.google.com/speech-to-text/quotas#content).
   repeated string phrase_sets = 4 [(google.api.resource_reference) = {
     type: "speech.googleapis.com/PhraseSet"
   }];
@@ -310,6 +353,9 @@ message SpeechToTextConfig {
   // Support](https://cloud.google.com/dialogflow/docs/reference/language)
   // for a list of the currently supported language codes. Note that queries in
   // the same session do not necessarily need to specify the same language.
+  // If not specified, the default language configured at
+  // [ConversationProfile][google.cloud.dialogflow.v2.ConversationProfile] is
+  // used.
   string language_code = 8;
 
   // If `true`, Dialogflow returns
@@ -320,7 +366,7 @@ message SpeechToTextConfig {
   // information.
   bool enable_word_info = 9;
 
-  // Use timeout based endpointing, interpreting endpointer sensitivy as
+  // Use timeout based endpointing, interpreting endpointer sensitivity as
   // seconds of timeout value.
   bool use_timeout_based_endpointing = 11;
 }
@@ -445,8 +491,8 @@ enum SpeechModelVariant {
   // USE_BEST_AVAILABLE.
   SPEECH_MODEL_VARIANT_UNSPECIFIED = 0;
 
-  // Use the best available variant of the [Speech
-  // model][InputAudioConfig.model] that the caller is eligible for.
+  // Use the best available variant of the [Speech model][model] that the caller
+  // is eligible for.
   //
   // Please see the [Dialogflow
   // docs](https://cloud.google.com/dialogflow/docs/data-logging) for
@@ -502,8 +548,8 @@ enum OutputAudioEncoding {
   // Audio content returned as LINEAR16 also contains a WAV header.
   OUTPUT_AUDIO_ENCODING_LINEAR_16 = 1;
 
-  // MP3 audio at 32kbps.
-  OUTPUT_AUDIO_ENCODING_MP3 = 2;
+  // MP3 audio at 64kbps.
+  OUTPUT_AUDIO_ENCODING_MP3 = 2 [deprecated = true];
 
   // MP3 audio at 64kbps.
   OUTPUT_AUDIO_ENCODING_MP3_64_KBPS = 4;

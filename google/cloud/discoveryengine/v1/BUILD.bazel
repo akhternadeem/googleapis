@@ -25,7 +25,11 @@ proto_library(
     name = "discoveryengine_proto",
     srcs = [
         "answer.proto",
+        "assist_answer.proto",
+        "assistant.proto",
+        "assistant_service.proto",
         "chunk.proto",
+        "cmek_config_service.proto",
         "common.proto",
         "completion.proto",
         "completion_service.proto",
@@ -43,21 +47,29 @@ proto_library(
         "engine_service.proto",
         "grounded_generation_service.proto",
         "grounding.proto",
+        "identity_mapping_store.proto",
+        "identity_mapping_store_service.proto",
         "import_config.proto",
         "project.proto",
         "project_service.proto",
         "purge_config.proto",
         "rank_service.proto",
         "recommendation_service.proto",
+        "safety.proto",
         "schema.proto",
         "schema_service.proto",
         "search_service.proto",
         "search_tuning_service.proto",
+        "serving_config.proto",
+        "serving_config_service.proto",
         "session.proto",
+        "session_service.proto",
         "site_search_engine.proto",
         "site_search_engine_service.proto",
         "user_event.proto",
         "user_event_service.proto",
+        "user_license.proto",
+        "user_license_service.proto",
     ],
     deps = [
         "//google/api:annotations_proto",
@@ -131,6 +143,10 @@ java_gapic_library(
 java_gapic_test(
     name = "discoveryengine_java_gapic_test_suite",
     test_classes = [
+        "com.google.cloud.discoveryengine.v1.AssistantServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.AssistantServiceClientTest",
+        "com.google.cloud.discoveryengine.v1.CmekConfigServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.CmekConfigServiceClientTest",
         "com.google.cloud.discoveryengine.v1.CompletionServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.CompletionServiceClientTest",
         "com.google.cloud.discoveryengine.v1.ControlServiceClientHttpJsonTest",
@@ -145,6 +161,8 @@ java_gapic_test(
         "com.google.cloud.discoveryengine.v1.EngineServiceClientTest",
         "com.google.cloud.discoveryengine.v1.GroundedGenerationServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.GroundedGenerationServiceClientTest",
+        "com.google.cloud.discoveryengine.v1.IdentityMappingStoreServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.IdentityMappingStoreServiceClientTest",
         "com.google.cloud.discoveryengine.v1.ProjectServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.ProjectServiceClientTest",
         "com.google.cloud.discoveryengine.v1.RankServiceClientHttpJsonTest",
@@ -157,10 +175,16 @@ java_gapic_test(
         "com.google.cloud.discoveryengine.v1.SearchServiceClientTest",
         "com.google.cloud.discoveryengine.v1.SearchTuningServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.SearchTuningServiceClientTest",
+        "com.google.cloud.discoveryengine.v1.ServingConfigServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.ServingConfigServiceClientTest",
+        "com.google.cloud.discoveryengine.v1.SessionServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.SessionServiceClientTest",
         "com.google.cloud.discoveryengine.v1.SiteSearchEngineServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.SiteSearchEngineServiceClientTest",
         "com.google.cloud.discoveryengine.v1.UserEventServiceClientHttpJsonTest",
         "com.google.cloud.discoveryengine.v1.UserEventServiceClientTest",
+        "com.google.cloud.discoveryengine.v1.UserLicenseServiceClientHttpJsonTest",
+        "com.google.cloud.discoveryengine.v1.UserLicenseServiceClientTest",
     ],
     runtime_deps = [":discoveryengine_java_gapic_test"],
 )
@@ -186,12 +210,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "discoveryengine_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/discoveryengine/apiv1/discoveryenginepb",
     protos = [":discoveryengine_proto"],
     deps = [
@@ -407,7 +430,6 @@ load(
 
 csharp_proto_library(
     name = "discoveryengine_csharp_proto",
-    extra_opts = [],
     deps = [":discoveryengine_proto"],
 )
 

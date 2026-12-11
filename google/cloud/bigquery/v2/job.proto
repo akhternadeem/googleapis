@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,6 +22,7 @@ import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "google/cloud/bigquery/v2/data_format_options.proto";
 import "google/cloud/bigquery/v2/dataset_reference.proto";
+import "google/cloud/bigquery/v2/encryption_config.proto";
 import "google/cloud/bigquery/v2/error.proto";
 import "google/cloud/bigquery/v2/job_config.proto";
 import "google/cloud/bigquery/v2/job_creation_reason.proto";
@@ -35,7 +36,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/wrappers.proto";
 
-option go_package = "cloud.google.com/go/bigquery/apiv2/bigquerypb;bigquerypb";
+option go_package = "cloud.google.com/go/bigquery/v2/apiv2/bigquerypb;bigquerypb";
 option java_outer_classname = "JobProto";
 option java_package = "com.google.cloud.bigquery.v2";
 
@@ -136,7 +137,8 @@ message Job {
   string self_link = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. Email address of the user who ran the job.
-  string user_email = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string user_email = 5
+      [json_name = "user_email", (google.api.field_behavior) = OUTPUT_ONLY];
 
   // Required. Describes the job configuration.
   JobConfiguration configuration = 6 [(google.api.field_behavior) = REQUIRED];
@@ -155,10 +157,12 @@ message Job {
   // Output only. [Full-projection-only] String representation of identity of
   // requesting party. Populated for both first- and third-party identities.
   // Only present for APIs that support third-party identities.
-  string principal_subject = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string principal_subject = 13 [
+    json_name = "principal_subject",
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
 
   // Output only. The reason why a Job was created.
-  // [Preview](https://cloud.google.com/products/#product-launch-stages)
   JobCreationReason job_creation_reason = 14
       [(google.api.field_behavior) = OUTPUT_ONLY];
 }
@@ -171,16 +175,15 @@ message CancelJobRequest {
   // Required. Job ID of the job to cancel
   string job_id = 2 [(google.api.field_behavior) = REQUIRED];
 
-  // The geographic location of the job. You must specify the location to run
-  // the job for the following scenarios:
+  // The geographic location of the job. You must
+  // [specify the
+  // location](https://cloud.google.com/bigquery/docs/locations#specify_locations)
+  // to run the job for the following scenarios:
   //
   // * If the location to run a job is not in the `us` or
   //   the `eu` multi-regional location
   // * If the job's location is in a single region (for example,
   //   `us-central1`)
-  //
-  // For more information, see
-  // https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
   string location = 3;
 }
 
@@ -209,8 +212,9 @@ message GetJobRequest {
   // * If the job's location is in a single region (for example,
   //   `us-central1`)
   //
-  // For more information, see
-  // https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  // For more information, see how to
+  // [specify
+  // locations](https://cloud.google.com/bigquery/docs/locations#specify_locations).
   string location = 3;
 }
 
@@ -235,8 +239,10 @@ message DeleteJobRequest {
   string job_id = 2 [(google.api.field_behavior) = REQUIRED];
 
   // The geographic location of the job. Required.
-  // See details at:
-  // https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  //
+  // For more information, see how to
+  // [specify
+  // locations](https://cloud.google.com/bigquery/docs/locations#specify_locations).
   string location = 3;
 }
 
@@ -345,12 +351,12 @@ message ListFormatJob {
   JobStatus status = 8;
 
   // [Full-projection-only] Email address of the user who ran the job.
-  string user_email = 9;
+  string user_email = 9 [json_name = "user_email"];
 
   // [Full-projection-only] String representation of identity of requesting
   // party. Populated for both first- and third-party identities. Only present
   // for APIs that support third-party identities.
-  string principal_subject = 10;
+  string principal_subject = 10 [json_name = "principal_subject"];
 }
 
 // JobList is the response format for a jobs.list call.
@@ -415,8 +421,9 @@ message GetQueryResultsRequest {
   // * If the job's location is in a single region (for example,
   // `us-central1`)
   //
-  // For more information, see
-  // https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  // For more information, see how to
+  // [specify
+  // locations](https://cloud.google.com/bigquery/docs/locations#specify_locations).
   string location = 7;
 
   // Optional. Output format adjustments.
@@ -550,6 +557,27 @@ message QueryRequest {
   google.protobuf.UInt32Value timeout_ms = 6
       [(google.api.field_behavior) = OPTIONAL];
 
+  // Optional. Job timeout in milliseconds. If this time limit is exceeded,
+  // BigQuery will attempt to stop a longer job, but may not always succeed in
+  // canceling it before the job completes. For example, a job that takes more
+  // than 60 seconds to complete has a better chance of being stopped than a job
+  // that takes 10 seconds to complete. This timeout applies to the query even
+  // if a job does not need to be created.
+  optional int64 job_timeout_ms = 26 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A target limit on the rate of slot consumption by this query. If
+  // set to a value > 0, BigQuery will attempt to limit the rate of slot
+  // consumption by this query to keep it below the configured limit, even if
+  // the query is eligible for more slots based on fair scheduling. The unused
+  // slots will be available for other jobs and queries to use.
+  //
+  // Note: This feature is not yet generally available.
+  optional int32 max_slots = 28 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Custom encryption configuration (e.g., Cloud KMS keys)
+  EncryptionConfiguration destination_encryption_configuration = 27
+      [(google.api.field_behavior) = OPTIONAL];
+
   // Optional. If set to true, BigQuery doesn't run the job. Instead, if the
   // query is valid, BigQuery returns statistics about the job such as how many
   // bytes would be processed. If the query is invalid, an error returns. The
@@ -563,10 +591,10 @@ message QueryRequest {
       [(google.api.field_behavior) = OPTIONAL];
 
   // Specifies whether to use BigQuery's legacy SQL dialect for this query. The
-  // default value is true. If set to false, the query will use BigQuery's
-  // GoogleSQL: https://cloud.google.com/bigquery/sql-reference/ When
-  // useLegacySql is set to false, the value of flattenResults is ignored; query
-  // will be run as if flattenResults is false.
+  // default value is true. If set to false, the query uses BigQuery's
+  // [GoogleSQL](https://docs.cloud.google.com/bigquery/docs/introduction-sql).
+  // When useLegacySql is set to false, the value of flattenResults is ignored;
+  // query will be run as if flattenResults is false.
   google.protobuf.BoolValue use_legacy_sql = 10;
 
   // GoogleSQL only. Set to POSITIONAL to use positional (?) query parameters
@@ -576,8 +604,10 @@ message QueryRequest {
   // Query parameters for GoogleSQL queries.
   repeated QueryParameter query_parameters = 12;
 
-  // The geographic location where the job should run. See details at
-  // https://cloud.google.com/bigquery/docs/locations#specifying_your_location.
+  // The geographic location where the job should run.
+  // For more information, see how to
+  // [specify
+  // locations](https://cloud.google.com/bigquery/docs/locations#specify_locations).
   string location = 13;
 
   // Optional. Output format adjustments.
@@ -647,9 +677,24 @@ message QueryRequest {
   //
   // If set, the query request will follow the behavior described
   // JobCreationMode.
-  // [Preview](https://cloud.google.com/products/#product-launch-stages)
   JobCreationMode job_creation_mode = 22
       [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The reservation that jobs.query request would use. User can
+  // specify a reservation to execute the job.query. The expected format is
+  // `projects/{project}/locations/{location}/reservations/{reservation}`.
+  optional string reservation = 24 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {
+      type: "bigqueryreservation.googleapis.com/Reservation"
+    }
+  ];
+
+  // Optional. This is only supported for SELECT query. If set, the query is
+  // allowed to write results incrementally to the temporary result table. This
+  // may incur a performance penalty. This option cannot be used with Legacy
+  // SQL. This feature is not yet available.
+  bool write_incremental_results = 25 [(google.api.field_behavior) = OPTIONAL];
 }
 
 message QueryResponse {
@@ -674,13 +719,17 @@ message QueryResponse {
   //
   // Only relevant when a job_reference is present in the response.
   // If job_reference is not present it will always be unset.
-  // [Preview](https://cloud.google.com/products/#product-launch-stages)
   JobCreationReason job_creation_reason = 15
       [(google.api.field_behavior) = OPTIONAL];
 
   // Auto-generated ID for the query.
-  // [Preview](https://cloud.google.com/products/#product-launch-stages)
   string query_id = 14;
+
+  // Output only. The geographic location of the query.
+  //
+  // For more information about BigQuery locations, see:
+  // https://cloud.google.com/bigquery/docs/locations
+  string location = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // The total number of rows in the complete query result set, which can be
   // more than the number of rows in this single page of results.
@@ -703,6 +752,16 @@ message QueryResponse {
   // run, this is the number of bytes that would be processed if the query were
   // run.
   google.protobuf.Int64Value total_bytes_processed = 7;
+
+  // Output only. If the project is configured to use on-demand pricing,
+  // then this field contains the total bytes billed for the job.
+  // If the project is configured to use flat-rate pricing, then you are
+  // not billed for bytes and this field is informational only.
+  optional int64 total_bytes_billed = 16
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Number of slot ms the user is actually billed for.
+  optional int64 total_slot_ms = 17 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Whether the query has completed or not. If rows or totalRows are present,
   // this will always be true. If this is false, totalRows will not be
@@ -731,4 +790,17 @@ message QueryResponse {
   // Output only. Detailed statistics for DML statements INSERT, UPDATE, DELETE,
   // MERGE or TRUNCATE.
   DmlStats dml_stats = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Creation time of this query, in milliseconds since the epoch.
+  // This field will be present on all queries.
+  optional int64 creation_time = 19 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Start time of this query, in milliseconds since the epoch.
+  // This field will be present when the query job transitions from the PENDING
+  // state to either RUNNING or DONE.
+  optional int64 start_time = 20 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. End time of this query, in milliseconds since the epoch. This
+  // field will be present whenever a query job is in the DONE state.
+  optional int64 end_time = 21 [(google.api.field_behavior) = OUTPUT_ONLY];
 }

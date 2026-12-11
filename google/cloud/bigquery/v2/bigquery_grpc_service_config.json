@@ -91,6 +91,7 @@
       "retryPolicy": {
         "initialBackoff": "0.100s",
         "maxBackoff": "60s",
+        "maxAttempts": 5,
         "backoffMultiplier": 1.3,
         "retryableStatusCodes": [
           "DEADLINE_EXCEEDED",
@@ -168,9 +169,10 @@
       ],
       "timeout": "240s",
       "retryPolicy": {
-        "initialBackoff": "0.100s",
+        "initialBackoff": "0.4s",
         "maxBackoff": "60s",
-        "backoffMultiplier": 1.3,
+        "backoffMultiplier": 2.0,
+        "maxAttempts": 5,
         "retryableStatusCodes": [
           "DEADLINE_EXCEEDED",
           "UNAVAILABLE",

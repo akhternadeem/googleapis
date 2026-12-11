@@ -1,14 +1,25 @@
 # This file was generated and then heavily edited by hand. Be careful not
 # to rollback, undo, or overwrite any of the manual changes.
 
-# This is an API workspace, having public visibility by default makes perfect sense.
-package(default_visibility = ["//visibility:public"])
+load("@com_google_googleapis_imports//:imports.bzl", "csharp_gapic_assembly_pkg", "csharp_gapic_library", "csharp_grpc_library", "csharp_proto_library", "go_gapic_assembly_pkg", "go_gapic_library", "go_grpc_library", "java_gapic_assembly_gradle_pkg", "java_gapic_library", "java_gapic_test", "java_grpc_library", "java_proto_library", "nodejs_gapic_assembly_pkg", "nodejs_gapic_library", "php_gapic_assembly_pkg", "php_gapic_library", "php_proto_library", "proto_library_with_info", "py_gapic_assembly_pkg", "py_gapic_library", "py_test", "ruby_cloud_gapic_library", "ruby_gapic_assembly_pkg", "ruby_grpc_library", "ruby_proto_library")
+
+##############################################################################
+# C++
+##############################################################################
+# buildifier: disable=same-origin-load
+load(
+    "@com_google_googleapis_imports//:imports.bzl",
+    "cc_grpc_library",
+    "cc_proto_library",
+)
 
 ##############################################################################
 # Common
 ##############################################################################
 load("@rules_proto//proto:defs.bzl", "proto_library")
-load("@com_google_googleapis_imports//:imports.bzl", "proto_library_with_info")
+
+# This is an API workspace, having public visibility by default makes perfect sense.
+package(default_visibility = ["//visibility:public"])
 
 _PROTO_SUBPACKAGE_DEPS = [
     "//google/cloud/aiplatform/v1beta1/schema:schema_proto",
@@ -41,14 +52,20 @@ proto_library(
         "deployed_model_ref.proto",
         "deployment_resource_pool.proto",
         "deployment_resource_pool_service.proto",
+        "deployment_stage.proto",
         "encryption_spec.proto",
         "endpoint.proto",
         "endpoint_service.proto",
         "entity_type.proto",
         "env_var.proto",
         "evaluated_annotation.proto",
+        "evaluation_agent_data.proto",
+        "evaluation_rubric.proto",
         "evaluation_service.proto",
         "event.proto",
+        "example.proto",
+        "example_store.proto",
+        "example_store_service.proto",
         "execution.proto",
         "explanation.proto",
         "explanation_metadata.proto",
@@ -86,6 +103,8 @@ proto_library(
         "machine_resources.proto",
         "manual_batch_tuning_parameters.proto",
         "match_service.proto",
+        "memory_bank.proto",
+        "memory_bank_service.proto",
         "metadata_schema.proto",
         "metadata_service.proto",
         "metadata_store.proto",
@@ -112,6 +131,9 @@ proto_library(
         "notebook_runtime.proto",
         "notebook_runtime_template_ref.proto",
         "notebook_service.proto",
+        "notebook_software_config.proto",
+        "online_evaluator.proto",
+        "online_evaluator_service.proto",
         "openapi.proto",
         "operation.proto",
         "persistent_resource.proto",
@@ -124,12 +146,16 @@ proto_library(
         "publisher_model.proto",
         "reasoning_engine.proto",
         "reasoning_engine_execution_service.proto",
+        "reasoning_engine_runtime_revision.proto",
+        "reasoning_engine_runtime_revision_service.proto",
         "reasoning_engine_service.proto",
         "reservation_affinity.proto",
         "saved_query.proto",
         "schedule.proto",
         "schedule_service.proto",
         "service_networking.proto",
+        "session.proto",
+        "session_service.proto",
         "specialist_pool.proto",
         "specialist_pool_service.proto",
         "study.proto",
@@ -145,6 +171,7 @@ proto_library(
         "types.proto",
         "ui_pipeline_spec.proto",
         "unmanaged_container_model.proto",
+        "usage_metadata.proto",
         "user_action_reference.proto",
         "value.proto",
         "vertex_rag_data.proto",
@@ -162,6 +189,7 @@ proto_library(
         "//google/rpc:status_proto",
         "//google/type:date_proto",
         "//google/type:interval_proto",
+        "//google/type:latlng_proto",
         "//google/type:money_proto",
         "@com_google_protobuf//:duration_proto",
         "@com_google_protobuf//:empty_proto",
@@ -180,18 +208,6 @@ proto_library_with_info(
         "//google/cloud/location:location_proto",
         "//google/iam/v1:iam_policy_proto",
     ] + _PROTO_SUBPACKAGE_DEPS,
-)
-
-##############################################################################
-# Java
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "java_gapic_assembly_gradle_pkg",
-    "java_gapic_library",
-    "java_gapic_test",
-    "java_grpc_library",
-    "java_proto_library",
 )
 
 _JAVA_PROTO_SUBPACKAGE_DEPS = [
@@ -272,6 +288,7 @@ java_gapic_test(
         "com.google.cloud.aiplatform.v1beta1.PredictionServiceClientTest",
         "com.google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionServiceClientTest",
         "com.google.cloud.aiplatform.v1beta1.ReasoningEngineServiceClientTest",
+        "com.google.cloud.aiplatform.v1beta1.SessionServiceClientTest",
         "com.google.cloud.aiplatform.v1beta1.ScheduleServiceClientTest",
         "com.google.cloud.aiplatform.v1beta1.SpecialistPoolServiceClientTest",
         "com.google.cloud.aiplatform.v1beta1.TensorboardServiceClientTest",
@@ -295,19 +312,8 @@ java_gapic_assembly_gradle_pkg(
     ] + _JAVA_PROTO_SUBPACKAGE_DEPS + _PROTO_SUBPACKAGE_DEPS + _JAVA_GRPC_SUBPACKAGE_DEPS,
 )
 
-##############################################################################
-# Go
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "go_gapic_assembly_pkg",
-    "go_gapic_library",
-    "go_proto_library",
-)
-
-go_proto_library(
+go_grpc_library(
     name = "aiplatform_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb",
     protos = [":aiplatform_proto"],
     deps = [
@@ -317,6 +323,7 @@ go_proto_library(
         "//google/rpc:status_go_proto",
         "//google/type:date_go_proto",
         "//google/type:interval_go_proto",
+        "//google/type:latlng_go_proto",
         "//google/type:money_go_proto",
     ],
 )
@@ -356,16 +363,6 @@ go_gapic_assembly_pkg(
     ],
 )
 
-##############################################################################
-# Python
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "py_gapic_assembly_pkg",
-    "py_gapic_library",
-    "py_test",
-)
-
 _PY_GAPIC_SUBPACKAGE_DEPS = [
     "//google/cloud/aiplatform/v1beta1/schema/predict/instance:instance_py_gapic",
     "//google/cloud/aiplatform/v1beta1/schema/predict/params:params_py_gapic",
@@ -382,6 +379,11 @@ py_gapic_library(
     transport = "grpc+rest",
     deps = [
         "//google/iam/v1:iam_policy_py_proto",
+    ],
+    opt_args = [
+        "resource-name-alias=automl.googleapis.com/Dataset:AutoMLDataset",
+        "resource-name-alias=automl.googleapis.com/Model:AutoMLModel",
+        "resource-name-alias=datalabeling.googleapis.com/Dataset:DataLabelingDataset",
     ],
 )
 
@@ -400,17 +402,7 @@ py_gapic_assembly_pkg(
     name = "aiplatform-v1beta1-py",
     deps = [
         ":aiplatform_py_gapic",
-    ] + _PROTO_SUBPACKAGE_DEPS + _PY_GAPIC_SUBPACKAGE_DEPS,
-)
-
-##############################################################################
-# PHP
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "php_gapic_assembly_pkg",
-    "php_gapic_library",
-    "php_proto_library",
+    ] + _PY_GAPIC_SUBPACKAGE_DEPS,
 )
 
 php_proto_library(
@@ -437,15 +429,6 @@ php_gapic_assembly_pkg(
     ],
 )
 
-##############################################################################
-# Node.js
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "nodejs_gapic_assembly_pkg",
-    "nodejs_gapic_library",
-)
-
 nodejs_gapic_library(
     name = "aiplatform_nodejs_gapic",
     package_name = "@google-cloud/aiplatform",
@@ -465,17 +448,6 @@ nodejs_gapic_assembly_pkg(
         ":aiplatform_nodejs_gapic",
         ":aiplatform_proto",
     ] + _PROTO_SUBPACKAGE_DEPS,
-)
-
-##############################################################################
-# Ruby
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "ruby_cloud_gapic_library",
-    "ruby_gapic_assembly_pkg",
-    "ruby_grpc_library",
-    "ruby_proto_library",
 )
 
 ruby_proto_library(
@@ -513,20 +485,8 @@ ruby_gapic_assembly_pkg(
     ],
 )
 
-##############################################################################
-# C#
-##############################################################################
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "csharp_gapic_assembly_pkg",
-    "csharp_gapic_library",
-    "csharp_grpc_library",
-    "csharp_proto_library",
-)
-
 csharp_proto_library(
     name = "aiplatform_csharp_proto",
-    extra_opts = [],
     deps = [":aiplatform_proto"],
 )
 
@@ -558,16 +518,6 @@ csharp_gapic_assembly_pkg(
         ":aiplatform_csharp_grpc",
         ":aiplatform_csharp_proto",
     ],
-)
-
-##############################################################################
-# C++
-##############################################################################
-# buildifier: disable=same-origin-load
-load(
-    "@com_google_googleapis_imports//:imports.bzl",
-    "cc_grpc_library",
-    "cc_proto_library",
 )
 
 cc_proto_library(

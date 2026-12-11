@@ -93,13 +93,20 @@ authentication:
         https://www.googleapis.com/auth/pubsub
 
 publishing:
+  new_issue_uri: https://issuetracker.google.com/issues/new?component=187173
   documentation_uri: https://cloud.google.com/pubsub/docs
   github_label: 'api: pubsub'
   organization: CLOUD
   library_settings:
   - version: google.pubsub.v1
     dotnet_settings:
+      common: {}
       renamed_services:
         Subscriber: SubscriberServiceApi
         Publisher: PublisherServiceApi
+    go_settings:
+      common: {}
+      renamed_services:
+        Publisher: TopicAdmin
+        Subscriber: SubscriptionAdmin
   proto_reference_documentation_uri: https://cloud.google.com/pubsub/docs/reference/rpc

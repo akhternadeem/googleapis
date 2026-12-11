@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2025 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
+import "google/protobuf/struct.proto";
 
 option go_package = "cloud.google.com/go/ai/generativelanguage/apiv1/generativelanguagepb;generativelanguagepb";
 option java_multiple_files = true;
@@ -50,6 +51,10 @@ service GenerativeService {
         post: "/v1/{model=tunedModels/*}:generateContent"
         body: "*"
       }
+      additional_bindings {
+        post: "/v1/{model=dynamic/*}:generateContent"
+        body: "*"
+      }
     };
     option (google.api.method_signature) = "model,contents";
   }
@@ -62,6 +67,14 @@ service GenerativeService {
     option (google.api.http) = {
       post: "/v1/{model=models/*}:streamGenerateContent"
       body: "*"
+      additional_bindings {
+        post: "/v1/{model=tunedModels/*}:streamGenerateContent"
+        body: "*"
+      }
+      additional_bindings {
+        post: "/v1/{model=dynamic/*}:streamGenerateContent"
+        body: "*"
+      }
     };
     option (google.api.method_signature) = "model,contents";
   }
@@ -126,13 +139,16 @@ enum TaskType {
 
   // Specifies that the given text will be used for fact verification.
   FACT_VERIFICATION = 7;
+
+  // Specifies that the given text will be used for code retrieval.
+  CODE_RETRIEVAL_QUERY = 8;
 }
 
 // Request to generate a completion from the model.
 message GenerateContentRequest {
   // Required. The name of the `Model` to use for generating the completion.
   //
-  // Format: `name=models/{model}`.
+  // Format: `models/{model}`.
   string model = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {
@@ -160,8 +176,8 @@ message GenerateContentRequest {
   // `SafetyCategory` provided in the list, the API will use the default safety
   // setting for that category. Harm categories HARM_CATEGORY_HATE_SPEECH,
   // HARM_CATEGORY_SEXUALLY_EXPLICIT, HARM_CATEGORY_DANGEROUS_CONTENT,
-  // HARM_CATEGORY_HARASSMENT are supported. Refer to the
-  // [guide](https://ai.google.dev/gemini-api/docs/safety-settings)
+  // HARM_CATEGORY_HARASSMENT, HARM_CATEGORY_CIVIC_INTEGRITY are supported.
+  // Refer to the [guide](https://ai.google.dev/gemini-api/docs/safety-settings)
   // for detailed information on available safety settings. Also refer to the
   // [Safety guidance](https://ai.google.dev/gemini-api/docs/safety-guidance) to
   // learn how to incorporate safety considerations in your AI applications.
@@ -176,10 +192,9 @@ message GenerateContentRequest {
 // Configuration options for model generation and outputs. Not all parameters
 // are configurable for every model.
 message GenerationConfig {
-  // Optional. Number of generated responses to return.
-  //
-  // Currently, this value can only be set to 1. If unset, this will default
-  // to 1.
+  // Optional. Number of generated responses to return. If unset, this will
+  // default to 1. Please note that this doesn't work for previous generation
+  // models (Gemini 1.0 family)
   optional int32 candidate_count = 1 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. The set of character sequences (up to 5) that will stop output
@@ -230,6 +245,17 @@ message GenerationConfig {
   // and doesn't allow setting `top_k` on requests.
   optional int32 top_k = 7 [(google.api.field_behavior) = OPTIONAL];
 
+  // Optional. Seed used in decoding. If not set, the request uses a randomly
+  // generated seed.
+  optional int32 seed = 8 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. An internal detail. Use `responseJsonSchema` rather than this
+  // field.
+  google.protobuf.Value response_json_schema_ordered = 28 [
+    json_name = "responseJsonSchema",
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
   // Optional. Presence penalty applied to the next token's logprobs if the
   // token has already been seen in the response.
   //
@@ -251,7 +277,7 @@ message GenerationConfig {
   //
   // A positive penalty will discourage the use of tokens that have already
   // been used, proportional to the number of times the token has been used:
-  // The more a token is used, the more dificult it is for the model to use
+  // The more a token is used, the more difficult it is for the model to use
   // that token again increasing the vocabulary of responses.
   //
   // Caution: A _negative_ penalty will encourage the model to reuse tokens
@@ -260,7 +286,7 @@ message GenerationConfig {
   // values will cause the model to start repeating a common token  until it
   // hits the
   // [max_output_tokens][google.ai.generativelanguage.v1.GenerationConfig.max_output_tokens]
-  // limit: "...the the the the the...".
+  // limit.
   optional float frequency_penalty = 16
       [(google.api.field_behavior) = OPTIONAL];
 
@@ -271,7 +297,13 @@ message GenerationConfig {
   // [response_logprobs=True][google.ai.generativelanguage.v1.GenerationConfig.response_logprobs].
   // This sets the number of top logprobs to return at each decoding step in the
   // [Candidate.logprobs_result][google.ai.generativelanguage.v1.Candidate.logprobs_result].
+  // The number must be in the range of [0, 20].
   optional int32 logprobs = 18 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Enables enhanced civic answers. It may not be available for all
+  // models.
+  optional bool enable_enhanced_civic_answers = 19
+      [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Response from the model supporting multiple candidate responses.
@@ -306,6 +338,9 @@ message GenerateContentResponse {
 
       // Prompt was blocked due to prohibited content.
       PROHIBITED_CONTENT = 4;
+
+      // Candidates blocked due to unsafe image generation content.
+      IMAGE_SAFETY = 5;
     }
 
     // Optional. If set, the prompt was blocked and no candidates are returned.
@@ -327,9 +362,34 @@ message GenerateContentResponse {
     // Total number of tokens across all the generated response candidates.
     int32 candidates_token_count = 2;
 
+    // Output only. Number of tokens present in tool-use prompt(s).
+    int32 tool_use_prompt_token_count = 8
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. Number of tokens of thoughts for thinking models.
+    int32 thoughts_token_count = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+
     // Total token count for the generation request (prompt + response
     // candidates).
     int32 total_token_count = 3;
+
+    // Output only. List of modalities that were processed in the request input.
+    repeated ModalityTokenCount prompt_tokens_details = 5
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. List of modalities of the cached content in the request
+    // input.
+    repeated ModalityTokenCount cache_tokens_details = 6
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. List of modalities that were returned in the response.
+    repeated ModalityTokenCount candidates_tokens_details = 7
+        [(google.api.field_behavior) = OUTPUT_ONLY];
+
+    // Output only. List of modalities that were processed for tool-use request
+    // inputs.
+    repeated ModalityTokenCount tool_use_prompt_tokens_details = 9
+        [(google.api.field_behavior) = OUTPUT_ONLY];
   }
 
   // Candidate responses from the model.
@@ -340,6 +400,12 @@ message GenerateContentResponse {
 
   // Output only. Metadata on the generation requests' token usage.
   UsageMetadata usage_metadata = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The model version used to generate the response.
+  string model_version = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. response_id is used to identify each response.
+  string response_id = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // A response candidate generated from the model.
@@ -380,6 +446,30 @@ message Candidate {
 
     // The function call generated by the model is invalid.
     MALFORMED_FUNCTION_CALL = 10;
+
+    // Token generation stopped because generated images contain safety
+    // violations.
+    IMAGE_SAFETY = 11;
+
+    // Image generation stopped because generated images has other prohibited
+    // content.
+    IMAGE_PROHIBITED_CONTENT = 14;
+
+    // Image generation stopped because of other miscellaneous issue.
+    IMAGE_OTHER = 15;
+
+    // The model was expected to generate an image, but none was generated.
+    NO_IMAGE = 16;
+
+    // Image generation stopped due to recitation.
+    IMAGE_RECITATION = 17;
+
+    // Model generated a tool call but no tools were enabled in the request.
+    UNEXPECTED_TOOL_CALL = 12;
+
+    // Model called too many tools consecutively, thus the system exited
+    // execution.
+    TOO_MANY_TOOL_CALLS = 13;
   }
 
   // Output only. Index of the candidate in the list of response candidates.
@@ -392,6 +482,13 @@ message Candidate {
   //
   // If empty, the model has not stopped generating tokens.
   FinishReason finish_reason = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Optional. Output only. Details the reason why the model stopped generating
+  // tokens. This is populated only when `finish_reason` is set.
+  optional string finish_message = 4 [
     (google.api.field_behavior) = OPTIONAL,
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
@@ -412,12 +509,55 @@ message Candidate {
   // Output only. Token count for this candidate.
   int32 token_count = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
 
-  // Output only.
+  // Output only. Grounding metadata for the candidate.
+  //
+  // This field is populated for `GenerateContent` calls.
+  GroundingMetadata grounding_metadata = 9
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Average log probability score of the candidate.
   double avg_logprobs = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. Log-likelihood scores for the response tokens and top tokens
   LogprobsResult logprobs_result = 11
       [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Metadata related to url context retrieval tool.
+  UrlContextMetadata url_context_metadata = 13
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Metadata related to url context retrieval tool.
+message UrlContextMetadata {
+  // List of url context.
+  repeated UrlMetadata url_metadata = 1;
+}
+
+// Context of the a single url retrieval.
+message UrlMetadata {
+  // Status of the url retrieval.
+  enum UrlRetrievalStatus {
+    // Default value. This value is unused.
+    URL_RETRIEVAL_STATUS_UNSPECIFIED = 0;
+
+    // Url retrieval is successful.
+    URL_RETRIEVAL_STATUS_SUCCESS = 1;
+
+    // Url retrieval is failed due to error.
+    URL_RETRIEVAL_STATUS_ERROR = 2;
+
+    // Url retrieval is failed because the content is behind paywall.
+    URL_RETRIEVAL_STATUS_PAYWALL = 3;
+
+    // Url retrieval is failed because the content is unsafe.
+    URL_RETRIEVAL_STATUS_UNSAFE = 4;
+  }
+
+  // Retrieved url by the tool.
+  string retrieved_url = 1;
+
+  // Status of the url retrieval.
+  UrlRetrievalStatus url_retrieval_status = 2;
 }
 
 // Logprobs Result
@@ -440,12 +580,115 @@ message LogprobsResult {
     repeated Candidate candidates = 1;
   }
 
+  // Sum of log probabilities for all tokens.
+  optional float log_probability_sum = 3;
+
   // Length = total number of decoding steps.
   repeated TopCandidates top_candidates = 1;
 
   // Length = total number of decoding steps.
   // The chosen candidates may or may not be in top_candidates.
   repeated Candidate chosen_candidates = 2;
+}
+
+// Metadata related to retrieval in the grounding flow.
+message RetrievalMetadata {
+  // Optional. Score indicating how likely information from google search could
+  // help answer the prompt. The score is in the range [0, 1], where 0 is the
+  // least likely and 1 is the most likely. This score is only populated when
+  // google search grounding and dynamic retrieval is enabled. It will be
+  // compared to the threshold to determine whether to trigger google search.
+  float google_search_dynamic_retrieval_score = 2
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Metadata returned to client when grounding is enabled.
+message GroundingMetadata {
+  // Optional. Google search entry for the following-up web searches.
+  optional SearchEntryPoint search_entry_point = 1
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // List of supporting references retrieved from specified grounding source.
+  repeated GroundingChunk grounding_chunks = 2;
+
+  // List of grounding support.
+  repeated GroundingSupport grounding_supports = 3;
+
+  // Metadata related to retrieval in the grounding flow.
+  optional RetrievalMetadata retrieval_metadata = 4;
+
+  // Web search queries for the following-up web search.
+  repeated string web_search_queries = 5;
+
+  // Optional. Resource name of the Google Maps widget context token that can be
+  // used with the PlacesContextElement widget in order to render contextual
+  // data. Only populated in the case that grounding with Google Maps is
+  // enabled.
+  optional string google_maps_widget_context_token = 7
+      [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Google search entry point.
+message SearchEntryPoint {
+  // Optional. Web content snippet that can be embedded in a web page or an app
+  // webview.
+  string rendered_content = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Base64 encoded JSON representing array of <search term, search
+  // url> tuple.
+  bytes sdk_blob = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Grounding chunk.
+message GroundingChunk {
+  // Chunk from the web.
+  message Web {
+    // URI reference of the chunk.
+    optional string uri = 1;
+
+    // Title of the chunk.
+    optional string title = 2;
+  }
+
+  // Chunk type.
+  oneof chunk_type {
+    // Grounding chunk from the web.
+    Web web = 1;
+  }
+}
+
+// Segment of the content.
+message Segment {
+  // Output only. The index of a Part object within its parent Content object.
+  int32 part_index = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Start index in the given Part, measured in bytes. Offset from
+  // the start of the Part, inclusive, starting at zero.
+  int32 start_index = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. End index in the given Part, measured in bytes. Offset from
+  // the start of the Part, exclusive, starting at zero.
+  int32 end_index = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The text corresponding to the segment from the response.
+  string text = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Grounding support.
+message GroundingSupport {
+  // Segment of the content this support belongs to.
+  optional Segment segment = 1;
+
+  // A list of indices (into 'grounding_chunk') specifying the
+  // citations associated with the claim. For instance [1,3,4] means
+  // that grounding_chunk[1], grounding_chunk[3],
+  // grounding_chunk[4] are the retrieved content attributed to the claim.
+  repeated int32 grounding_chunk_indices = 2;
+
+  // Confidence score of the support references. Ranges from 0 to 1. 1 is the
+  // most confident. This list must have the same size as the
+  // grounding_chunk_indices.
+  repeated float confidence_scores = 3;
 }
 
 // Request containing the `Content` for the model to embed.
@@ -467,8 +710,8 @@ message EmbedContentRequest {
   // counted.
   Content content = 2 [(google.api.field_behavior) = REQUIRED];
 
-  // Optional. Optional task type for which the embeddings will be used. Can
-  // only be set for `models/embedding-001`.
+  // Optional. Optional task type for which the embeddings will be used. Not
+  // supported on earlier models (`models/embedding-001`).
   optional TaskType task_type = 3 [(google.api.field_behavior) = OPTIONAL];
 
   // Optional. An optional title for the text. Only applicable when TaskType is
@@ -568,4 +811,12 @@ message CountTokensResponse {
   // The number of tokens that the `Model` tokenizes the `prompt` into. Always
   // non-negative.
   int32 total_tokens = 1;
+
+  // Output only. List of modalities that were processed in the request input.
+  repeated ModalityTokenCount prompt_tokens_details = 6
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. List of modalities that were processed in the cached content.
+  repeated ModalityTokenCount cache_tokens_details = 7
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 }

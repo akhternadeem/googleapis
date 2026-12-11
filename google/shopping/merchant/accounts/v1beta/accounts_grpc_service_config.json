@@ -15,6 +15,9 @@
           "service": "google.shopping.merchant.accounts.v1beta.AutofeedSettingsService"
         },
         {
+          "service": "google.shopping.merchant.accounts.v1beta.AutomaticImprovementsService"
+        },
+        {
           "service": "google.shopping.merchant.accounts.v1beta.BusinessIdentityService"
         },
         {
@@ -24,7 +27,16 @@
           "service": "google.shopping.merchant.accounts.v1beta.EmailPreferencesService"
         },
         {
+          "service": "google.shopping.merchant.accounts.v1beta.GbpAccountsService"
+        },
+        {
           "service": "google.shopping.merchant.accounts.v1beta.HomepageService"
+        },
+        {
+          "service": "google.shopping.merchant.accounts.v1beta.LfpProvidersService"
+        },
+        {
+          "service": "google.shopping.merchant.accounts.v1beta.OmnichannelSettingsService"
         },
         {
           "service": "google.shopping.merchant.accounts.v1beta.OnlineReturnPolicyService"
@@ -46,6 +58,9 @@
         },
         {
           "service": "google.shopping.merchant.accounts.v1beta.UserService"
+        },
+        {
+          "service": "google.shopping.merchant.accounts.v1beta.CheckoutSettingsService"
         }
       ],
       "timeout": "60s",

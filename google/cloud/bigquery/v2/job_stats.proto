@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,7 +19,9 @@ package google.cloud.bigquery.v2;
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "google/cloud/bigquery/v2/dataset_reference.proto";
+import "google/cloud/bigquery/v2/gen_ai_stats.proto";
 import "google/cloud/bigquery/v2/model.proto";
+import "google/cloud/bigquery/v2/property_graph_reference.proto";
 import "google/cloud/bigquery/v2/query_parameter.proto";
 import "google/cloud/bigquery/v2/routine_reference.proto";
 import "google/cloud/bigquery/v2/row_access_policy_reference.proto";
@@ -28,9 +30,10 @@ import "google/cloud/bigquery/v2/table_reference.proto";
 import "google/cloud/bigquery/v2/table_schema.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
-option go_package = "cloud.google.com/go/bigquery/apiv2/bigquerypb;bigquerypb";
+option go_package = "cloud.google.com/go/bigquery/v2/apiv2/bigquerypb;bigquerypb";
 option java_outer_classname = "JobStatsProto";
 option java_package = "com.google.cloud.bigquery.v2";
 option (google.api.resource_definition) = {
@@ -181,6 +184,10 @@ message QueryTimelineSample {
   // slot usage. This is the largest value observed since the last sample.
   google.protobuf.Int64Value active_units = 5;
 
+  // Total shuffle usage ratio in shuffle RAM per reservation of this query.
+  // This will be provided for reservation customers only.
+  google.protobuf.DoubleValue shuffle_ram_usage_ratio = 6;
+
   // Units of work that can be scheduled immediately. Providing additional slots
   // for these units of work will accelerate the query, if no other query in
   // the reservation needs additional slots.
@@ -215,6 +222,11 @@ message ExternalServiceCost {
   // For example, reserved slots for Cloua AI Platform job are the VM usages
   // converted to BigQuery slot with equivalent mount of price.
   int64 reserved_slot_count = 5;
+
+  // The billing method used for the external job.
+  // This field, set to `SERVICES_SKU`, is only used when billing under the
+  // services SKU. Otherwise, it is unspecified for backward compatibility.
+  string billing_method = 6;
 }
 
 // Statistics for the EXPORT DATA statement as part of Query Job. EXTRACT
@@ -390,6 +402,12 @@ message IndexUnusedReason {
     // is too low for the given search query.
     ESTIMATED_PERFORMANCE_GAIN_TOO_LOW = 15;
 
+    // Indicates that the column metadata index (which the search index depends
+    // on) is not used. User can refer to the [column metadata index
+    // usage](https://cloud.google.com/bigquery/docs/metadata-indexing-managed-tables#view_column_metadata_index_usage)
+    // for more details on why it was not used.
+    COLUMN_METADATA_INDEX_NOT_USED = 21;
+
     // Indicates that search indexes can not be used for search query with
     // STANDARD edition.
     NOT_SUPPORTED_IN_STANDARD_EDITION = 17;
@@ -429,6 +447,74 @@ message IndexUnusedReason {
   optional string index_name = 4;
 }
 
+// Statistics for index pruning.
+message IndexPruningStats {
+  // The base table reference.
+  optional TableReference base_table = 1;
+
+  // The index id.
+  optional string index_id = 4;
+
+  // The number of parallel inputs before index pruning.
+  optional int64 pre_index_pruning_parallel_input_count = 2;
+
+  // The number of parallel inputs after index pruning.
+  optional int64 post_index_pruning_parallel_input_count = 3;
+}
+
+// Indicates the stored columns usage in the query.
+message StoredColumnsUsage {
+  // If the stored column was not used, explain why.
+  message StoredColumnsUnusedReason {
+    // Indicates the high-level reason for the scenario when stored columns
+    // cannot be used in the query.
+    enum Code {
+      // Default value.
+      CODE_UNSPECIFIED = 0;
+
+      // If stored columns do not fully cover the columns.
+      STORED_COLUMNS_COVER_INSUFFICIENT = 1;
+
+      // If the base table has RLS (Row Level Security).
+      BASE_TABLE_HAS_RLS = 2;
+
+      // If the base table has CLS (Column Level Security).
+      BASE_TABLE_HAS_CLS = 3;
+
+      // If the provided prefilter is not supported.
+      UNSUPPORTED_PREFILTER = 4;
+
+      // If an internal error is preventing stored columns from being used.
+      INTERNAL_ERROR = 5;
+
+      // Indicates that the reason stored columns cannot be used in the query is
+      // not covered by any of the other StoredColumnsUnusedReason options.
+      OTHER_REASON = 6;
+    }
+
+    // Specifies the high-level reason for the unused scenario, each reason must
+    // have a code associated.
+    optional Code code = 1;
+
+    // Specifies the detailed description for the scenario.
+    optional string message = 2;
+
+    // Specifies which columns were not covered by the stored columns for the
+    // specified code up to 20 columns. This is populated when the code is
+    // STORED_COLUMNS_COVER_INSUFFICIENT and BASE_TABLE_HAS_CLS.
+    repeated string uncovered_columns = 3;
+  }
+
+  // Specifies whether the query was accelerated with stored columns.
+  optional bool is_query_accelerated = 1;
+
+  // Specifies the base table.
+  optional TableReference base_table = 2;
+
+  // If stored columns were not used, explain why.
+  repeated StoredColumnsUnusedReason stored_columns_unused_reasons = 3;
+}
+
 // Statistics for a search query.
 // Populated as part of JobStatistics2.
 message SearchStatistics {
@@ -459,6 +545,12 @@ message SearchStatistics {
   // why indexes were not used in all or part of the search query. If
   // `indexUsageMode` is `FULLY_USED`, this field is not populated.
   repeated IndexUnusedReason index_unused_reasons = 2;
+
+  // Search index pruning statistics, one for each base table that has a search
+  // index. If a base table does not have a search index or the index does not
+  // help with pruning on the base table, then there is no pruning statistics
+  // for that table.
+  repeated IndexPruningStats index_pruning_stats = 3;
 }
 
 // Statistics for a vector search query.
@@ -492,6 +584,10 @@ message VectorSearchStatistics {
   // why indexes were not used in all or part of the vector search query. If
   // `indexUsageMode` is `FULLY_USED`, this field is not populated.
   repeated IndexUnusedReason index_unused_reasons = 2;
+
+  // Specifies the usage of stored columns in the query when stored columns are
+  // used in the query.
+  repeated StoredColumnsUsage stored_columns_usages = 3;
 }
 
 // Query optimization information for a QUERY job.
@@ -528,6 +624,60 @@ message LoadQueryStatistics {
   // this number can be less than the total number of bad records present in the
   // input data.
   google.protobuf.Int64Value bad_records = 5
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Statistics related to Incremental Query Results. Populated as part of
+// JobStatistics2. This feature is not yet available.
+message IncrementalResultStats {
+  // Reason why incremental query results are/were not written by the query.
+  enum DisabledReason {
+    // Disabled reason not specified.
+    DISABLED_REASON_UNSPECIFIED = 0;
+
+    // Incremental results are/were disabled for reasons not covered by the
+    // other enum values, e.g. runtime issues.
+    OTHER = 1;
+
+    // Query includes an operation that is not supported.
+    UNSUPPORTED_OPERATOR = 2;
+  }
+
+  // Output only. Reason why incremental query results are/were not written by
+  // the query.
+  DisabledReason disabled_reason = 1
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Additional human-readable clarification, if available, for
+  // DisabledReason.
+  string disabled_reason_details = 4
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time at which the result table's contents were completely
+  // replaced. May be absent if no results have been written or the query has
+  // completed.
+  google.protobuf.Timestamp result_set_last_replace_time = 2
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time at which the result table's contents were modified.
+  // May be absent if no results have been written or the query has completed.
+  google.protobuf.Timestamp result_set_last_modify_time = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time at which the first incremental result was written. If
+  // the query needed to restart internally, this only describes the final
+  // attempt.
+  google.protobuf.Timestamp first_incremental_row_time = 5
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time at which the last incremental result was written.
+  // Does not include the final result written after query completion.
+  google.protobuf.Timestamp last_incremental_row_time = 6
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Number of rows that were in the latest result set before query
+  // completion.
+  optional int64 incremental_row_count = 7
       [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
@@ -584,17 +734,28 @@ message JobStatistics2 {
   google.protobuf.Int64Value total_slot_ms = 8
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Output only. Total slot milliseconds for the job that ran on external
+  // services and billed on the services SKU. This field is only populated for
+  // jobs that have external service costs, and is the total of the usage for
+  // costs whose billing method is `"SERVICES_SKU"`.
+  optional int64 total_services_sku_slot_ms = 52
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Output only. Whether the query result was fetched from the query cache.
   google.protobuf.BoolValue cache_hit = 9
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
-  // Output only. Referenced tables for the job. Queries that reference more
-  // than 50 tables will not have a complete list.
+  // Output only. Referenced tables for the job.
   repeated TableReference referenced_tables = 10
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. Referenced routines for the job.
   repeated RoutineReference referenced_routines = 24
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Referenced property graphs for the job. Queries that reference
+  // more than 50 property graphs will not have a complete list.
+  repeated PropertyGraphReference referenced_property_graphs = 49
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. The schema of the results. Present only for successful dry
@@ -628,7 +789,7 @@ message JobStatistics2 {
   // [`INSERT`](https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#insert_statement)
   // statement.
   // * `UPDATE`:
-  // [`UPDATE`](https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax#update_statement)
+  // [`UPDATE`](https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax#update_statement)
   // statement.
   // * `DELETE`:
   // [`DELETE`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-manipulation-language)
@@ -640,7 +801,7 @@ message JobStatistics2 {
   // TABLE`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_table_statement)
   // statement, without `AS SELECT`.
   // * `CREATE_TABLE_AS_SELECT`: [`CREATE TABLE AS
-  // SELECT`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#query_statement)
+  // SELECT`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_table_statement)
   // statement.
   // * `CREATE_VIEW`: [`CREATE
   // VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#create_view_statement)
@@ -718,7 +879,7 @@ message JobStatistics2 {
   // VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_materialized_view_set_options_statement)
   // statement.
   // * `ALTER_SCHEMA`: [`ALTER
-  // SCHEMA`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#aalter_schema_set_options_statement)
+  // SCHEMA`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_schema_set_options_statement)
   // statement.
   // * `SCRIPT`:
   // [`SCRIPT`](https://cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language).
@@ -841,6 +1002,14 @@ message JobStatistics2 {
   // tables.
   MetadataCacheStatistics metadata_cache_statistics = 43
       [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Statistics related to incremental query results, if enabled
+  // for the query. This feature is not yet available.
+  IncrementalResultStats incremental_result_stats = 53
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Statistics related to GenAI usage in the query.
+  GenAiStats gen_ai_stats = 54 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Statistics for a load job.
@@ -1069,7 +1238,8 @@ message JobStatistics {
   // Output only. Name of the primary reservation assigned to this job. Note
   // that this could be different than reservations reported in the reservation
   // usage field if parent reservations were used to execute this job.
-  string reservation_id = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+  string reservation_id = 15
+      [json_name = "reservation_id", (google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. Number of child jobs executed.
   int64 num_child_jobs = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
@@ -1113,10 +1283,47 @@ message JobStatistics {
   // Output only. Name of edition corresponding to the reservation for this job
   // at the time of this update.
   ReservationEdition edition = 24 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The reservation group path of the reservation assigned to this
+  // job. This field has a limit of 10 nested reservation groups. This is to
+  // maintain consistency between reservatins info schema and jobs info schema.
+  // The first reservation group is the root reservation group and the last is
+  // the leaf or lowest level reservation group.
+  repeated string reservation_group_path = 26
+      [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Detailed statistics for DML statements
 message DmlStats {
+  // Enum to specify the DML mode used.
+  enum DmlMode {
+    // Default value. This value is unused.
+    DML_MODE_UNSPECIFIED = 0;
+
+    // Coarse-grained DML was used.
+    COARSE_GRAINED_DML = 1;
+
+    // Fine-grained DML was used.
+    FINE_GRAINED_DML = 2;
+  }
+
+  // Reason for disabling fine-grained DML. Additional values may be added in
+  // the future.
+  enum FineGrainedDmlUnusedReason {
+    // Default value. This value is unused.
+    FINE_GRAINED_DML_UNUSED_REASON_UNSPECIFIED = 0;
+
+    // Max partition size threshold exceeded. [Fine-grained DML Limitations]
+    // (https://docs.cloud.google.com/bigquery/docs/data-manipulation-language#fine-grained-dml-limitations)
+    MAX_PARTITION_SIZE_EXCEEDED = 1;
+
+    // The table is not enrolled for fine-grained DML.
+    TABLE_NOT_ENROLLED = 2;
+
+    // The DML statement is part of a multi-statement transaction.
+    DML_IN_MULTI_STATEMENT_TRANSACTION = 3;
+  }
+
   // Output only. Number of inserted Rows. Populated by DML INSERT and MERGE
   // statements
   google.protobuf.Int64Value inserted_row_count = 1
@@ -1130,6 +1337,13 @@ message DmlStats {
   // Output only. Number of updated Rows. Populated by DML UPDATE and MERGE
   // statements.
   google.protobuf.Int64Value updated_row_count = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. DML mode used.
+  DmlMode dml_mode = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Reason for disabling fine-grained DML if applicable.
+  FineGrainedDmlUnusedReason fine_grained_dml_unused_reason = 5
       [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
@@ -1150,6 +1364,11 @@ message PerformanceInsights {
   // Output only. Query stage performance insights compared to previous runs,
   // for diagnosing performance regression.
   repeated StagePerformanceChangeInsight stage_performance_change_insights = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Performance insights for table-level attributes that changed
+  // compared to previous runs.
+  repeated TableChangeInsight table_change_insights = 4
       [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
@@ -1222,6 +1441,38 @@ message PartitionSkew {
 
   // Output only. Source stages which produce skewed data.
   repeated SkewSource skew_sources = 1
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Table-level performance insights compared to previous runs. These insights
+// don't apply to specific query stages, rather they apply to the whole table.
+message TableChangeInsight {
+  // Output only. The table that was queried.
+  TableReference table_reference = 1
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. If present, indicates that the table's metadata column index
+  // staleness has increased significantly compared to previous jobs with the
+  // same query hash.
+  optional MetadataCacheStalenessInsight metadata_cache_staleness_insight = 2
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. True if the table's column metadata index was not used in the
+  // current job, but was used in a previous job with the same query hash.
+  optional bool metadata_cache_not_used_but_used_previously = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Column Metadata Index staleness detailed infnormation.
+message MetadataCacheStalenessInsight {
+  // Output only. Average column metadata index staleness of previous runs with
+  // the same query hash.
+  google.protobuf.Duration avg_previous_staleness_ms = 1
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The percent increase in staleness between the current job and
+  // the average staleness of previous jobs with the same query hash.
+  double staleness_percentage_increase = 2
       [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
@@ -1324,7 +1575,7 @@ message MaterializedView {
 
     // View is invalidated because of a data change in one or more base tables.
     // It could be any recent change if the
-    // [`max_staleness`](https://cloud.google.com/bigquery/docs/materialized-views-create#max_staleness)
+    // [`maxStaleness`](https://cloud.google.com/bigquery/docs/reference/rest/v2/tables#Table.FIELDS.max_staleness)
     // option is not set for the view, or otherwise any change outside of the
     // staleness window.
     BASE_TABLE_DATA_CHANGE = 4;
@@ -1376,6 +1627,18 @@ message MaterializedView {
   optional RejectedReason rejected_reason = 4;
 }
 
+// The column metadata index pruning statistics.
+message PruningStats {
+  // The number of partitions matched.
+  optional int64 post_cmeta_pruning_partition_count = 1;
+
+  // The number of parallel inputs scanned.
+  optional int64 pre_cmeta_pruning_parallel_input_count = 2;
+
+  // The number of parallel inputs matched.
+  optional int64 post_cmeta_pruning_parallel_input_count = 3;
+}
+
 // Table level detail on the usage of metadata caching. Only set for Metadata
 // caching eligible tables referenced in the query.
 message TableMetadataCacheUsage {
@@ -1413,9 +1676,12 @@ message TableMetadataCacheUsage {
   // [Table
   // type](https://cloud.google.com/bigquery/docs/reference/rest/v2/tables#Table.FIELDS.type).
   string table_type = 6;
+
+  // The column metadata index pruning statistics.
+  optional PruningStats pruning_stats = 7;
 }
 
-// Statistics for metadata caching in BigLake tables.
+// Statistics for metadata caching in queried tables.
 message MetadataCacheStatistics {
   // Set for the Metadata caching eligible tables referenced in the query.
   repeated TableMetadataCacheUsage table_metadata_cache_usage = 1;
@@ -1434,6 +1700,6 @@ enum ReservationEdition {
   // Enterprise edition.
   ENTERPRISE = 2;
 
-  // Enterprise plus edition.
+  // Enterprise Plus edition.
   ENTERPRISE_PLUS = 3;
 }

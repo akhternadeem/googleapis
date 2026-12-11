@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -26,8 +26,6 @@ option go_package = "cloud.google.com/go/sql/apiv1/sqlpb;sqlpb";
 option java_multiple_files = true;
 option java_outer_classname = "CloudSqlOperationsProto";
 option java_package = "com.google.cloud.sql.v1";
-
-// LINT: LEGACY_NAMES
 
 // Service to fetch operations for database instances.
 service SqlOperationsService {
@@ -61,11 +59,14 @@ service SqlOperationsService {
 
 // Operations get request.
 message SqlOperationsGetRequest {
-  // Instance operation ID.
-  string operation = 1;
+  // Required. Instance operation ID.
+  string operation = 1 [(google.api.field_behavior) = REQUIRED];
 
-  // Project ID of the project that contains the instance.
-  string project = 2;
+  // Required. Project ID of the project that contains the instance.
+  string project = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Region of the Cloud SQL instance.
+  string location = 4 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Operations list request.
@@ -82,6 +83,9 @@ message SqlOperationsListRequest {
 
   // Project ID of the project that contains the instance.
   string project = 4;
+
+  // Optional. Region of the Cloud SQL instance.
+  string location = 6 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Operations list response.
@@ -104,4 +108,7 @@ message SqlOperationsCancelRequest {
 
   // Project ID of the project that contains the instance.
   string project = 2;
+
+  // Optional. Region of the Cloud SQL instance.
+  string location = 3 [(google.api.field_behavior) = OPTIONAL];
 }

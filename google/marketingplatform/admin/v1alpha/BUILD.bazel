@@ -32,6 +32,8 @@ proto_library(
         "//google/api:client_proto",
         "//google/api:field_behavior_proto",
         "//google/api:resource_proto",
+        "//google/type:date_proto",
+        "//google/type:money_proto",
         "@com_google_protobuf//:empty_proto",
     ],
 )
@@ -114,16 +116,17 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "admin_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "google.golang.org/genproto/googleapis/marketingplatform/admin/v1alpha",
     protos = [":admin_proto"],
     deps = [
         "//google/api:annotations_go_proto",
+        "//google/type:date_go_proto",
+        "//google/type:money_go_proto",
     ],
 )
 
@@ -139,6 +142,8 @@ go_gapic_library(
     transport = "grpc+rest",
     deps = [
         ":admin_go_proto",
+        "//google/type:date_go_proto",
+        "//google/type:money_go_proto",
     ],
 )
 
@@ -294,7 +299,7 @@ ruby_grpc_library(
 ruby_cloud_gapic_library(
     name = "admin_ruby_gapic",
     srcs = [":admin_proto_with_info"],
-    extra_protoc_parameters = ["ruby-cloud-gem-name=google-cloud-marketingplatform-admin-v1alpha"],
+    extra_protoc_parameters = ["ruby-cloud-gem-name=google-ads-marketing_platform-admin-v1alpha"],
     grpc_service_config = "marketingplatform_admin_v1alpha_grpc_service_config.json",
     rest_numeric_enums = True,
     service_yaml = "marketingplatformadmin_v1alpha.yaml",
@@ -329,7 +334,6 @@ load(
 
 csharp_proto_library(
     name = "admin_csharp_proto",
-    extra_opts = [],
     deps = [":admin_proto"],
 )
 

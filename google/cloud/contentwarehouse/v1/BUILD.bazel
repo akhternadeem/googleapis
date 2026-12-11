@@ -146,12 +146,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "contentwarehouse_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/contentwarehouse/apiv1/contentwarehousepb",
     protos = [":contentwarehouse_proto"],
     deps = [
@@ -373,7 +372,6 @@ load(
 
 csharp_proto_library(
     name = "contentwarehouse_csharp_proto",
-    extra_opts = [],
     deps = [":contentwarehouse_proto"],
 )
 

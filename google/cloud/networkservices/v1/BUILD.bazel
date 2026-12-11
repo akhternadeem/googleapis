@@ -24,15 +24,19 @@ load("@rules_proto//proto:defs.bzl", "proto_library")
 proto_library(
     name = "networkservices_proto",
     srcs = [
+        "agent_gateway.proto",
         "common.proto",
         "dep.proto",
         "endpoint_policy.proto",
+        "extensibility.proto",
         "gateway.proto",
         "grpc_route.proto",
         "http_route.proto",
         "mesh.proto",
         "network_services.proto",
+        "route_view.proto",
         "service_binding.proto",
+        "service_lb_policy.proto",
         "tcp_route.proto",
         "tls_route.proto",
     ],
@@ -138,12 +142,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "networkservices_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/networkservices/apiv1/networkservicespb",
     protos = [":networkservices_proto"],
     deps = [
@@ -365,6 +368,7 @@ load(
 
 csharp_proto_library(
     name = "networkservices_csharp_proto",
+    extra_opts = [],
     deps = [":networkservices_proto"],
 )
 

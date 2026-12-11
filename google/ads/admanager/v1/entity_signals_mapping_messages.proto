@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -53,12 +53,12 @@ message EntitySignalsMapping {
   // `networks/{network_code}/entitySignalsMappings/{entity_signals_mapping_id}`
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
-  // Output only. `EntitySignalsMapping` ID.
-  int64 entity_signals_mapping_id = 2
-      [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Output only. Deprecated: `EntitySignalsMapping` ID.
+  optional int64 entity_signals_mapping_id = 2
+      [deprecated = true, (google.api.field_behavior) = OUTPUT_ONLY];
 
-  // Required. The IDs of the categories that are associated with the
+  // Optional. The IDs of the categories that are associated with the
   // referencing entity.
   repeated int64 taxonomy_category_ids = 6
-      [(google.api.field_behavior) = REQUIRED];
+      [(google.api.field_behavior) = OPTIONAL];
 }

@@ -114,12 +114,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "areainsights_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/maps/areainsights/apiv1/areainsightspb",
     protos = [":areainsights_proto"],
     deps = [
@@ -245,7 +244,7 @@ load(
 
 nodejs_gapic_library(
     name = "areainsights_nodejs_gapic",
-    package_name = "@google-cloud/areainsights",
+    package_name = "@googlemaps/areainsights",
     src = ":areainsights_proto_with_info",
     extra_protoc_parameters = ["metadata"],
     grpc_service_config = "areainsights_grpc_service_config.json",

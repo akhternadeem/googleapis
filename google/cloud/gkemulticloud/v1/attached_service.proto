@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -324,6 +324,7 @@ message UpdateAttachedClusterRequest {
   //  *   `proxy_config.kubernetes_secret.name`.
   //  *   `proxy_config.kubernetes_secret.namespace`.
   //  *   `security_posture_config.vulnerability_mode`
+  //  *   `monitoring_config.cloud_monitoring_config.enabled`
   google.protobuf.FieldMask update_mask = 3
       [(google.api.field_behavior) = REQUIRED];
 }
@@ -489,9 +490,9 @@ message GenerateAttachedClusterAgentTokenRequest {
 }
 
 message GenerateAttachedClusterAgentTokenResponse {
-  string access_token = 1;
+  string access_token = 1 [json_name = "access_token"];
 
-  int32 expires_in = 2;
+  int32 expires_in = 2 [json_name = "expires_in"];
 
-  string token_type = 3;
+  string token_type = 3 [json_name = "token_type"];
 }

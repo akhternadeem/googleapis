@@ -5,6 +5,20 @@ workspace(
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 ##############################################################################
+# Generator versions stored in generator-versions.json
+##############################################################################
+
+load("//:load_json.bzl", "load_json")
+
+load_json(
+    name = "generator_versions",
+    src = "//:generator-versions.json",
+    variable_name = "generator_versions",
+)
+
+load("@generator_versions//:json.bzl", "generator_versions")
+
+##############################################################################
 # Common
 ##############################################################################
 
@@ -16,6 +30,7 @@ switched_rules_by_language(
     csharp = True,
     gapic = True,
     go = True,
+    go_test = True,
     grpc = True,
     java = True,
     nodejs = True,
@@ -24,9 +39,9 @@ switched_rules_by_language(
     ruby = True,
 )
 
-_bazel_skylib_version = "1.4.0"
+_bazel_skylib_version = "1.7.1"
 
-_bazel_skylib_sha256 = "f24ab666394232f834f74d19e2ff142b0af17466ea0c69a3f4c276ee75f6efce"
+_bazel_skylib_sha256 = "bc283cdfcd526a52c3201279cda4bc298652efa898b10b4db0837dc51652756f"
 
 http_archive(
     name = "bazel_skylib",
@@ -34,9 +49,9 @@ http_archive(
     urls = ["https://github.com/bazelbuild/bazel-skylib/releases/download/{0}/bazel-skylib-{0}.tar.gz".format(_bazel_skylib_version)],
 )
 
-_bazel_features_version = "1.2.0"
+_bazel_features_version = "1.25.0"
 
-_bazel_features_sha256 = "b8789c83c893d7ef3041d3f2795774936b27ff61701a705df52fd41d6ddbf692"
+_bazel_features_sha256 = "66f363065d6693a6f958893114d246698188e63456c64350f58000490b8f2d59"
 
 http_archive(
     name = "bazel_features",
@@ -48,9 +63,9 @@ http_archive(
 # Protobuf depends on very old version of rules_jvm_external.
 # Importing older version of rules_jvm_external first (this is one of the things that protobuf_deps() call
 # below will do) breaks the Java client library generation process, so importing the proper version explicitly before calling protobuf_deps().
-RULES_JVM_EXTERNAL_TAG = "4.5"
+RULES_JVM_EXTERNAL_TAG = "5.3"
 
-RULES_JVM_EXTERNAL_SHA = "b17d7388feb9bfa7f2fa09031b32707df529f26c91ab9e5d909eb1676badd9a6"
+RULES_JVM_EXTERNAL_SHA = "6cc8444b20307113a62b676846c29ff018402fd4c7097fcd6d0a0fd5f2e86429"
 
 http_archive(
     name = "rules_jvm_external",
@@ -97,11 +112,11 @@ rules_pkg_dependencies()
 # rules_gapic_repositories because both depend on them and we need to manage
 # our versions explicitly rather than depend on the version those bring in
 # transitively.
-_io_bazel_rules_go_version = "0.46.0"
+_io_bazel_rules_go_version = "0.49.0"
 
 http_archive(
     name = "io_bazel_rules_go",
-    sha256 = "80a98277ad1311dacd837f9b16db62887702e9f1d1c4c9f796d0121a46c8e184",
+    sha256 = "d93ef02f1e72c82d8bb3d5169519b36167b33cf68c252525e3b9d3d5dd143de7",
     urls = [
         "https://mirror.bazel.build/github.com/bazelbuild/rules_go/releases/download/v{0}/rules_go-v{0}.zip".format(_io_bazel_rules_go_version),
         "https://github.com/bazelbuild/rules_go/releases/download/v{0}/rules_go-v{0}.zip".format(_io_bazel_rules_go_version),
@@ -136,12 +151,26 @@ http_archive(
 # for most of the other languages as well, so they can be considered as the core cross-language
 # dependencies.
 
-_grpc_version = "1.60.0"
+_absl_version = "20250814.2"  # Matches requirements for gRPC 1.74
 
-_grpc_sha256 = "09640607a340ff0d97407ed22fe4adb177e5bb85329821122084359cd57c3dea"
+_absl_sha256 = "f9148fb00ec98a2396bdf875c99a78e6a70afa662b107862d92b285d857a8320"
+
+http_archive(
+    name = "com_google_absl",
+    sha256 = _absl_sha256,
+    strip_prefix = "abseil-cpp-%s" % _absl_version,
+    urls = ["https://github.com/abseil/abseil-cpp/archive/refs/tags/%s.tar.gz" % _absl_version],
+)
+
+_grpc_version = "1.78.1"
+
+_grpc_sha256 = "f9b1d9fe1648024150593efa077ee0f600f9823a21e9d618b4f304e6c09c9902"
 
 http_archive(
     name = "com_github_grpc_grpc",
+    repo_mapping = {
+        "@abseil-cpp": "@com_google_absl",
+    },
     sha256 = _grpc_sha256,
     strip_prefix = "grpc-%s" % _grpc_version,
     urls = ["https://github.com/grpc/grpc/archive/v%s.zip" % _grpc_version],
@@ -149,12 +178,16 @@ http_archive(
 
 # Explicitly declaring Protobuf version, while Protobuf dependency is already
 # instantiated in grpc_deps().
-_protobuf_version = "25.3"
+_protobuf_version = "31.0"
 
-_protobuf_sha256 = "d19643d265b978383352b3143f04c0641eea75a75235c111cc01a1350173180e"
+_protobuf_sha256 = "2b695cb1eaef8e173f884235ee6d55f57186e95d89ebb31361ee55cb5fd1b996"
 
 http_archive(
     name = "com_google_protobuf",
+    repo_mapping = {
+        "@abseil-cpp": "@com_google_absl",
+        "@protobuf_maven": "@maven",
+    },
     sha256 = _protobuf_sha256,
     strip_prefix = "protobuf-%s" % _protobuf_version,
     urls = ["https://github.com/protocolbuffers/protobuf/archive/v%s.tar.gz" % _protobuf_version],
@@ -164,10 +197,25 @@ load("@com_github_grpc_grpc//bazel:grpc_deps.bzl", "grpc_deps")
 
 grpc_deps()
 
+# Protobuf 31.0 and later use abseil-cpp name for Abseil.
+# We map it to com_google_absl which is the name used by gRPC.
+# Defining it before protobuf_deps() ensures that Protobuf won't try to download its own.
+
 load("@com_google_protobuf//:protobuf_deps.bzl", "PROTOBUF_MAVEN_ARTIFACTS", "protobuf_deps")
 
 # This is actually already done within grpc_deps but calling this for Bazel convention.
 protobuf_deps()
+
+load("@rules_python//python:repositories.bzl", "py_repositories")
+
+py_repositories()
+
+load("@rules_python//python:pip.bzl", "pip_parse")
+
+pip_parse(
+    name = "protobuf_pip_deps",
+    requirements_lock = "@com_google_protobuf//:python/requirements.txt",
+)
 
 # gRPC enforces a specific version of Go toolchain which conflicts with our build.
 # All the relevant parts of grpc_extra_deps() are imported in this  WORKSPACE file
@@ -183,22 +231,26 @@ load("@build_bazel_apple_support//lib:repositories.bzl", "apple_support_dependen
 apple_support_dependencies()
 
 # End of C++ section
-
 http_archive(
     name = "rules_proto",
-    sha256 = "602e7161d9195e50246177e7c55b2f39950a9cf7366f74ed5f22fd45750cd208",
-    strip_prefix = "rules_proto-97d8af4dc474595af3900dd85cb3a29ad28cc313",
-    urls = [
-        "https://mirror.bazel.build/github.com/bazelbuild/rules_proto/archive/97d8af4dc474595af3900dd85cb3a29ad28cc313.tar.gz",
-        "https://github.com/bazelbuild/rules_proto/archive/97d8af4dc474595af3900dd85cb3a29ad28cc313.tar.gz",
-    ],
+    sha256 = "6fb6767d1bef535310547e03247f7518b03487740c11b6c6adb7952033fe1295",
+    strip_prefix = "rules_proto-6.0.2",
+    url = "https://github.com/bazelbuild/rules_proto/releases/download/6.0.2/rules_proto-6.0.2.tar.gz",
 )
 
-load("@rules_proto//proto:repositories.bzl", "rules_proto_dependencies", "rules_proto_toolchains")
+load("@rules_proto//proto:repositories.bzl", "rules_proto_dependencies")
 
 rules_proto_dependencies()
 
-rules_proto_toolchains()
+http_archive(
+    name = "rules_java",
+    sha256 = "6901869e94443ef199517548b792190f845a90757a31b40285a7309cf8c10557",
+    url = "https://github.com/bazelbuild/rules_java/releases/download/8.6.1/rules_java-8.6.1.tar.gz",
+)
+
+load("@rules_java//java:rules_java_deps.bzl", "rules_java_dependencies")
+
+rules_java_dependencies()
 
 ##############################################################################
 # Go
@@ -215,12 +267,17 @@ http_archive(
     urls = ["https://github.com/googleapis/rules_gapic/archive/v%s.tar.gz" % _rules_gapic_version],
 )
 
-_gapic_generator_go_version = "0.47.0"
+_gapic_generator_go_commit = generator_versions["go"]["commit"]
+
+_gapic_generator_go_version = generator_versions["go"]["version"]
+
+_gapic_generator_go_sha256 = generator_versions["go"]["sha"]
 
 http_archive(
     name = "com_googleapis_gapic_generator_go",
-    strip_prefix = "gapic-generator-go-%s" % _gapic_generator_go_version,
-    urls = ["https://github.com/googleapis/gapic-generator-go/archive/v%s.tar.gz" % _gapic_generator_go_version],
+    sha256 = _gapic_generator_go_sha256,
+    strip_prefix = "gapic-generator-go-%s" % _gapic_generator_go_version if _gapic_generator_go_version else "gapic-generator-go-%s" % _gapic_generator_go_commit,
+    urls = ["https://github.com/googleapis/gapic-generator-go/archive/v%s.tar.gz" % _gapic_generator_go_version if _gapic_generator_go_version else "https://github.com/googleapis/gapic-generator-go/archive/%s.tar.gz" % _gapic_generator_go_commit],
 )
 
 load("@com_googleapis_gapic_generator_go//:repositories.bzl", "com_googleapis_gapic_generator_go_repositories")
@@ -232,7 +289,7 @@ com_googleapis_gapic_generator_go_repositories()
 # dependencies of gapic-generator-go.
 load("@io_bazel_rules_go//go:deps.bzl", "go_register_toolchains", "go_rules_dependencies")
 
-go_register_toolchains(version = "1.19.13")
+go_register_toolchains(version = "1.24.9")
 
 go_rules_dependencies()
 
@@ -255,19 +312,25 @@ rules_gapic_repositories()
 
 load("@rules_jvm_external//:defs.bzl", "maven_install")
 
-_gapic_generator_java_version = "2.45.0"
+_gapic_generator_java_commit = generator_versions["java"]["commit"]
+
+_gapic_generator_java_version = generator_versions["java"]["version"]
+
+_gapic_generator_java_sha256 = generator_versions["java"]["sha"]
 
 http_archive(
     name = "gapic_generator_java",
-    strip_prefix = "sdk-platform-java-%s" % _gapic_generator_java_version,
-    urls = ["https://github.com/googleapis/sdk-platform-java/archive/v%s.zip" % _gapic_generator_java_version],
+    sha256 = _gapic_generator_java_sha256,
+    strip_prefix = "sdk-platform-java-%s" % _gapic_generator_java_version if _gapic_generator_java_version else "sdk-platform-java-%s" % _gapic_generator_java_commit,
+    urls = ["https://github.com/googleapis/sdk-platform-java/archive/v%s.zip" % _gapic_generator_java_version if _gapic_generator_java_version else "https://github.com/googleapis/sdk-platform-java/archive/%s.zip" % _gapic_generator_java_commit],
 )
 
 # gax-java is part of sdk-platform-java repository
 http_archive(
     name = "com_google_api_gax_java",
-    strip_prefix = "sdk-platform-java-%s/gax-java" % _gapic_generator_java_version,
-    urls = ["https://github.com/googleapis/sdk-platform-java/archive/v%s.zip" % _gapic_generator_java_version],
+    sha256 = _gapic_generator_java_sha256,
+    strip_prefix = "sdk-platform-java-%s/gax-java" % _gapic_generator_java_version if _gapic_generator_java_version else "sdk-platform-java-%s/gax-java" % _gapic_generator_java_commit,
+    urls = ["https://github.com/googleapis/sdk-platform-java/archive/v%s.zip" % _gapic_generator_java_version if _gapic_generator_java_version else "https://github.com/googleapis/sdk-platform-java/archive/%s.zip" % _gapic_generator_java_commit],
 )
 
 load("@com_google_api_gax_java//:repository_rules.bzl", "com_google_api_gax_java_properties")
@@ -281,7 +344,7 @@ load("@com_google_api_gax_java//:repositories.bzl", "com_google_api_gax_java_rep
 
 com_google_api_gax_java_repositories()
 
-load("@io_grpc_grpc_java//:repositories.bzl", "IO_GRPC_GRPC_JAVA_ARTIFACTS", "IO_GRPC_GRPC_JAVA_OVERRIDE_TARGETS", "grpc_java_repositories")
+load("@io_grpc_grpc_java//:repositories.bzl", "IO_GRPC_GRPC_JAVA_ARTIFACTS", "grpc_java_repositories")
 
 grpc_java_repositories()
 
@@ -290,6 +353,7 @@ load("@envoy_api//bazel:repositories.bzl", "api_dependencies")
 api_dependencies()
 
 maven_install(
+    name = "maven",
     artifacts = [
                     "com.google.api:gapic-generator-java:" + _gapic_generator_java_version,
                 ] + PROTOBUF_MAVEN_ARTIFACTS +
@@ -297,33 +361,36 @@ maven_install(
     #Update this False for local development
     fail_on_missing_checksum = True,
     generate_compat_repositories = True,
-    override_targets = IO_GRPC_GRPC_JAVA_OVERRIDE_TARGETS,
     repositories = [
         "m2Local",
-        "https://repo.maven.apache.org/maven2/",
+        "https://repo.maven.apache.org/maven2",
     ],
 )
-
-load("@maven//:compat.bzl", "compat_repositories")
-
-compat_repositories()
 
 ##############################################################################
 # Python
 ##############################################################################
+
+# Load Python-specific gRPC deps
+load("@com_github_grpc_grpc//bazel:grpc_python_deps.bzl", "grpc_python_deps")
+
+grpc_python_deps()
+
 load("@rules_gapic//python:py_gapic_repositories.bzl", "py_gapic_repositories")
 
 py_gapic_repositories()
 
-_gapic_generator_python_version = "1.20.2"
+_google_cloud_python_commit = generator_versions["python"]["commit"]
 
-_gapic_generator_python_sha256 = "151c399872a325026dbf21d40a416f477db3156cb14fe64dba398c16c662e64a"
+_google_cloud_python_version = generator_versions["python"]["version"]
+
+_google_cloud_python_sha256 = generator_versions["python"]["sha"]
 
 http_archive(
     name = "gapic_generator_python",
-    sha256 = _gapic_generator_python_sha256,
-    strip_prefix = "gapic-generator-python-%s" % _gapic_generator_python_version,
-    urls = ["https://github.com/googleapis/gapic-generator-python/archive/v%s.zip" % _gapic_generator_python_version],
+    sha256 = _google_cloud_python_sha256,
+    strip_prefix = "google-cloud-python-gapic-generator-v%s/packages/gapic-generator" % _google_cloud_python_version if _google_cloud_python_version else "google-cloud-python-%s/packages/gapic-generator" % _google_cloud_python_commit,
+    urls = ["https://github.com/googleapis/google-cloud-python/archive/gapic-generator-v%s.zip" % _google_cloud_python_version if _google_cloud_python_version else "https://github.com/googleapis/google-cloud-python/archive/%s.zip" % _google_cloud_python_commit],
 )
 
 load(
@@ -331,14 +398,14 @@ load(
     "gapic_generator_python",
     "gapic_generator_register_toolchains",
 )
-load("@rules_python//python:repositories.bzl", "py_repositories")
 
 py_repositories()
 
-load("@rules_python//python:pip.bzl", "pip_parse")
-
 pip_parse(
     name = "gapic_generator_python_pip_deps",
+    extra_pip_args = [
+        "--no-cache-dir",
+    ],
     requirements_lock = "@gapic_generator_python//:requirements.txt",
 )
 
@@ -354,25 +421,23 @@ gapic_generator_register_toolchains()
 # TypeScript
 ##############################################################################
 
-_gapic_generator_typescript_version = "4.6.1"
+_gapic_generator_typescript_commit = generator_versions["typescript"]["commit"]
 
-_gapic_generator_typescript_sha256 = "80a3fb3ab55f581ca020b89550ea5c7d3b269e1cae4935605cf9e9d13eb26b3f"
+_gapic_generator_typescript_version = generator_versions["typescript"]["version"]
+
+_gapic_generator_typescript_sha256 = generator_versions["typescript"]["sha"]
 
 ### TypeScript generator
 http_archive(
     name = "gapic_generator_typescript",
     sha256 = _gapic_generator_typescript_sha256,
-    strip_prefix = "gapic-generator-typescript-%s" % _gapic_generator_typescript_version,
-    urls = ["https://github.com/googleapis/gapic-generator-typescript/archive/v%s.tar.gz" % _gapic_generator_typescript_version],
+    strip_prefix = "google-cloud-node-gapic-generator-v{version}/core/generator/gapic-generator-typescript".format(version = _gapic_generator_typescript_version),
+    urls = ["https://github.com/googleapis/google-cloud-node/archive/refs/tags/gapic-generator-v{version}.tar.gz".format(version = _gapic_generator_typescript_version)],
 )
 
-load("@gapic_generator_typescript//:repositories.bzl", "NODE_VERSION", "gapic_generator_typescript_repositories")
+load("@gapic_generator_typescript//:repositories.bzl", "gapic_generator_typescript_repositories")
 
 gapic_generator_typescript_repositories()
-
-load("@aspect_rules_js//js:repositories.bzl", "rules_js_dependencies")
-
-rules_js_dependencies()
 
 load("@aspect_rules_ts//ts:repositories.bzl", "rules_ts_dependencies")
 
@@ -380,38 +445,44 @@ rules_ts_dependencies(
     ts_version_from = "@gapic_generator_typescript//:package.json",
 )
 
-load("@rules_nodejs//nodejs:repositories.bzl", "nodejs_register_toolchains")
+load("@aspect_rules_js//js:repositories.bzl", "rules_js_dependencies")
 
-nodejs_register_toolchains(
-    name = "nodejs",
-    node_version = NODE_VERSION,
-)
+rules_js_dependencies()
 
-load("@aspect_rules_js//npm:npm_import.bzl", "npm_translate_lock", "pnpm_repository")
+load("@aspect_rules_js//js:toolchains.bzl", "DEFAULT_NODE_VERSION", "rules_js_register_toolchains")
+
+rules_js_register_toolchains(node_version = DEFAULT_NODE_VERSION)
+
+load("@aspect_rules_js//npm:repositories.bzl", "npm_translate_lock", "pnpm_repository")
 
 npm_translate_lock(
     name = "npm",
     data = ["@gapic_generator_typescript//:package.json"],
     pnpm_lock = "@gapic_generator_typescript//:pnpm-lock.yaml",
+    update_pnpm_lock = True,
 )
+
+pnpm_repository(name = "pnpm")
 
 load("@npm//:repositories.bzl", "npm_repositories")
 
 npm_repositories()
 
-pnpm_repository(name = "pnpm")
-
 ##############################################################################
 # PHP
 ##############################################################################
 
-# PHP micro-generator
-_gapic_generator_php_version = "1.17.0"
+_gapic_generator_php_commit = generator_versions["php"]["commit"]
+
+_gapic_generator_php_version = generator_versions["php"]["version"]
+
+_gapic_generator_php_sha256 = generator_versions["php"]["sha"]
 
 http_archive(
     name = "gapic_generator_php",
-    strip_prefix = "gapic-generator-php-%s" % _gapic_generator_php_version,
-    urls = ["https://github.com/googleapis/gapic-generator-php/archive/v%s.zip" % _gapic_generator_php_version],
+    sha256 = _gapic_generator_php_sha256,
+    strip_prefix = "gapic-generator-php-%s" % _gapic_generator_php_version if _gapic_generator_php_version else "gapic-generator-php-%s" % _gapic_generator_php_commit,
+    urls = ["https://github.com/googleapis/gapic-generator-php/archive/v%s.zip" % _gapic_generator_php_version if _gapic_generator_php_version else "https://github.com/googleapis/gapic-generator-php/archive/%s.tar.gz" % _gapic_generator_php_commit],
 )
 
 load("@rules_gapic//php:php_gapic_repositories.bzl", "php_gapic_repositories")
@@ -439,15 +510,17 @@ http_archive(
     urls = ["https://github.com/googleapis/gax-dotnet/archive/refs/tags/%s.tar.gz" % _gax_dotnet_version],
 )
 
-_gapic_generator_csharp_version = "1.4.32"
+_gapic_generator_csharp_commit = generator_versions["csharp"]["commit"]
 
-_gapic_generator_csharp_sha256 = "b29078c87d6c0e15ba34ece8365ec5fda90c66e9c7f5ab51fa14a067f3685012"
+_gapic_generator_csharp_version = generator_versions["csharp"]["version"]
+
+_gapic_generator_csharp_sha256 = generator_versions["csharp"]["sha"]
 
 http_archive(
     name = "gapic_generator_csharp",
     sha256 = _gapic_generator_csharp_sha256,
-    strip_prefix = "gapic-generator-csharp-%s" % _gapic_generator_csharp_version,
-    urls = ["https://github.com/googleapis/gapic-generator-csharp/archive/refs/tags/v%s.tar.gz" % _gapic_generator_csharp_version],
+    strip_prefix = "gapic-generator-csharp-%s" % _gapic_generator_csharp_version if _gapic_generator_csharp_version else "gapic-generator-csharp-%s" % _gapic_generator_csharp_commit,
+    urls = ["https://github.com/googleapis/gapic-generator-csharp/archive/refs/tags/v%s.tar.gz" % _gapic_generator_csharp_version if _gapic_generator_csharp_version else "https://github.com/googleapis/gapic-generator-csharp/archive/%s.tar.gz" % _gapic_generator_csharp_commit],
 )
 
 load("@gapic_generator_csharp//:repositories.bzl", "gapic_generator_csharp_repositories")
@@ -458,15 +531,17 @@ gapic_generator_csharp_repositories()
 # Ruby
 ##############################################################################
 
-_gapic_generator_ruby_version = "v0.37.0"
+_gapic_generator_ruby_commit = generator_versions["ruby"]["commit"]
 
-_gapic_generator_ruby_sha256 = "86bb0b0b80269818376dbe13385cbb16577c1fe0d9a2e572fc87f73261a2e4f5"
+_gapic_generator_ruby_version = generator_versions["ruby"]["version"]
+
+_gapic_generator_ruby_sha256 = generator_versions["ruby"]["sha"]
 
 http_archive(
     name = "gapic_generator_ruby",
     sha256 = _gapic_generator_ruby_sha256,
-    strip_prefix = "gapic-generator-ruby-gapic-generator-%s" % _gapic_generator_ruby_version,
-    urls = ["https://github.com/googleapis/gapic-generator-ruby/archive/refs/tags/gapic-generator/%s.tar.gz" % _gapic_generator_ruby_version],
+    strip_prefix = "gapic-generator-ruby-gapic-generator-v%s" % _gapic_generator_ruby_version if _gapic_generator_ruby_version else "gapic-generator-ruby-%s" % _gapic_generator_ruby_commit,
+    urls = ["https://github.com/googleapis/gapic-generator-ruby/archive/refs/tags/gapic-generator/v%s.tar.gz" % _gapic_generator_ruby_version if _gapic_generator_ruby_version else "https://github.com/googleapis/gapic-generator-ruby/archive/%s.tar.gz" % _gapic_generator_ruby_commit],
 )
 
 load("@gapic_generator_ruby//rules_ruby_gapic:repositories.bzl", "gapic_generator_ruby_repositories")
@@ -477,7 +552,7 @@ gapic_generator_ruby_repositories()
 # Discovery
 ##############################################################################
 
-_disco_to_proto3_converter_version = "2091fbeb555cd7151df82b4b1b42f36cbddc1775"
+_disco_to_proto3_converter_version = "0b10e37e72ec12dfaf85893392a8e4796f935593"
 
 http_archive(
     name = "com_google_disco_to_proto3_converter",

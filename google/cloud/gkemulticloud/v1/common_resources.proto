@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -100,11 +100,11 @@ message OperationMetadata {
   // operation. Possible values are "create", "delete", "update" and "import".
   string verb = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
 
-  // Output only. Identifies whether it has been requested cancellation
-  // for the operation. Operations that have successfully been cancelled
-  // have [Operation.error][] value with a
-  // [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
-  // `Code.CANCELLED`.
+  // Output only. Identifies whether cancellation has been requested for the
+  // operation. Operations that have successfully been cancelled have
+  // [google.longrunning.Operation.error][google.longrunning.Operation.error]
+  // value with a [google.rpc.Status.code][google.rpc.Status.code] of 1,
+  // corresponding to `Code.CANCELLED`.
   bool requested_cancellation = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
@@ -245,6 +245,10 @@ message LoggingComponentConfig {
 message MonitoringConfig {
   // Enable Google Cloud Managed Service for Prometheus in the cluster.
   ManagedPrometheusConfig managed_prometheus_config = 2;
+
+  // Optionally enable GKE metrics.
+  // Only for Attached Clusters.
+  CloudMonitoringConfig cloud_monitoring_config = 4;
 }
 
 // ManagedPrometheusConfig defines the configuration for
@@ -252,6 +256,15 @@ message MonitoringConfig {
 message ManagedPrometheusConfig {
   // Enable Managed Collection.
   bool enabled = 1;
+}
+
+// CloudMonitoringConfig defines the configuration for
+// built-in Cloud Logging and Monitoring.
+// Only for Attached Clusters.
+message CloudMonitoringConfig {
+  // Enable GKE-native logging and metrics.
+  // Only for Attached Clusters.
+  optional bool enabled = 1;
 }
 
 // Configuration for Binary Authorization.

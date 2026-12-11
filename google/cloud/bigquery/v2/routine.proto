@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,13 +19,15 @@ package google.cloud.bigquery.v2;
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
+import "google/cloud/bigquery/v2/error.proto";
 import "google/cloud/bigquery/v2/routine_reference.proto";
 import "google/cloud/bigquery/v2/standard_sql.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/empty.proto";
-import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
-option go_package = "cloud.google.com/go/bigquery/apiv2/bigquerypb;bigquerypb";
+option go_package = "cloud.google.com/go/bigquery/v2/apiv2/bigquerypb;bigquerypb";
 option java_outer_classname = "RoutineProto";
 option java_package = "com.google.cloud.bigquery.v2";
 
@@ -60,10 +62,6 @@ service RoutineService {
       body: "routine"
     };
   }
-
-  // Patches information in an existing routine. The patch method does a partial
-  // update to an existing Routine resource.
-  rpc PatchRoutine(PatchRoutineRequest) returns (Routine) {}
 
   // Deletes the routine specified by routineId from the dataset.
   rpc DeleteRoutine(DeleteRoutineRequest) returns (google.protobuf.Empty) {
@@ -178,7 +176,7 @@ message Routine {
   // JavaScript UDF determinism levels.
   //
   // If all JavaScript UDFs are DETERMINISTIC, the query result is
-  // potentially cachable (see below). If any JavaScript UDF is
+  // potentially cacheable (see below). If any JavaScript UDF is
   // NOT_DETERMINISTIC, the query result is not cacheable.
   //
   // Even if a JavaScript UDF is deterministic, many other factors can prevent
@@ -314,7 +312,7 @@ message Routine {
   //
   // For functions, this is the expression in the AS clause.
   //
-  // If language=SQL, it is the substring inside (but excluding) the
+  // If `language = "SQL"`, it is the substring inside (but excluding) the
   // parentheses. For example, for the function created with the following
   // statement:
   //
@@ -323,7 +321,7 @@ message Routine {
   // The definition_body is `concat(x, "\n", y)` (\n is not replaced with
   // linebreak).
   //
-  // If language=JAVASCRIPT, it is the evaluated string in the AS clause.
+  // If `language="JAVASCRIPT"`, it is the evaluated string in the AS clause.
   // For example, for the function created with the following statement:
   //
   // `CREATE FUNCTION f() RETURNS STRING LANGUAGE js AS 'return "\n";\n'`
@@ -333,6 +331,9 @@ message Routine {
   // `return "\n";\n`
   //
   // Note that both \n are replaced with linebreaks.
+  //
+  // If `definition_body` references another routine, then that routine must
+  // be fully qualified with its project ID.
   string definition_body = 9;
 
   // Optional. The description of the routine, if defined.
@@ -374,6 +375,68 @@ message Routine {
   // masking
   // routines](https://cloud.google.com/bigquery/docs/user-defined-functions#custom-mask).
   DataGovernanceType data_governance_type = 17
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Options for the Python UDF.
+  // [Preview](https://cloud.google.com/products/#product-launch-stages)
+  PythonOptions python_options = 20 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Options for the runtime of the external system executing the
+  // routine. This field is only applicable for Python UDFs.
+  // [Preview](https://cloud.google.com/products/#product-launch-stages)
+  ExternalRuntimeOptions external_runtime_options = 21
+      [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. The build status of the routine. This field is only applicable
+  // to Python UDFs.
+  // [Preview](https://cloud.google.com/products/#product-launch-stages)
+  RoutineBuildStatus build_status = 22
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Options for a user-defined Python function.
+message PythonOptions {
+  // Required. The name of the function defined in Python code as the entry
+  // point when the Python UDF is invoked.
+  string entry_point = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. A list of Python package names along with versions to be
+  // installed. Example: ["pandas>=2.1", "google-cloud-translate==3.11"]. For
+  // more information, see [Use third-party
+  // packages](https://cloud.google.com/bigquery/docs/user-defined-functions-python#third-party-packages).
+  repeated string packages = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Options for the runtime of the external system.
+message ExternalRuntimeOptions {
+  // Optional. Amount of memory provisioned for a Python UDF container instance.
+  // Format: {number}{unit} where unit is one of "M", "G", "Mi" and "Gi" (e.g.
+  // 1G, 512Mi). If not specified, the default value is 512Mi. For more
+  // information, see [Configure container limits for Python
+  // UDFs](https://cloud.google.com/bigquery/docs/user-defined-functions-python#configure-container-limits)
+  string container_memory = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Amount of CPU provisioned for a Python UDF container instance.
+  // For more information, see [Configure container limits for Python
+  // UDFs](https://cloud.google.com/bigquery/docs/user-defined-functions-python#configure-container-limits)
+  double container_cpu = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Fully qualified name of the connection whose service account will
+  // be used to execute the code in the container. Format:
+  // ```"projects/{project_id}/locations/{location_id}/connections/{connection_id}"```
+  string runtime_connection = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Maximum number of rows in each batch sent to the external
+  // runtime. If absent or if 0, BigQuery dynamically decides the number of rows
+  // in a batch.
+  int64 max_batching_rows = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Language runtime version. Example: `python-3.11`.
+  string runtime_version = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Maximum number of requests that a Cloud Run instance can handle
+  // concurrently. If absent or if `0`, a default concurrency is used.
+  int64 container_request_concurrency = 6
       [(google.api.field_behavior) = OPTIONAL];
 }
 
@@ -429,6 +492,44 @@ message SparkOptions {
   string main_class = 10;
 }
 
+// The status of a routine build.
+message RoutineBuildStatus {
+  // The build state of a routine.
+  enum BuildState {
+    // Default value.
+    BUILD_STATE_UNSPECIFIED = 0;
+
+    // The build is in progress.
+    IN_PROGRESS = 1;
+
+    // The build has succeeded.
+    SUCCEEDED = 2;
+
+    // The build has failed.
+    FAILED = 3;
+  }
+
+  // Output only. The current build state of the routine.
+  BuildState build_state = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. A result object that will be present only if the build has
+  // failed.
+  ErrorProto error_result = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time when the build state was updated last.
+  google.protobuf.Timestamp build_state_update_time = 3
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The time taken for the image build. Populated only after the
+  // build succeeds or fails.
+  google.protobuf.Duration build_duration = 4
+      [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. The size of the image in bytes. Populated only after the build
+  // succeeds.
+  int64 image_size_bytes = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
 // Describes the format for getting information about a routine.
 message GetRoutineRequest {
   // Required. Project ID of the requested routine
@@ -466,27 +567,6 @@ message UpdateRoutineRequest {
 
   // Required. A routine resource which will replace the specified routine
   Routine routine = 4 [(google.api.field_behavior) = REQUIRED];
-}
-
-// Describes the format for the partial update (patch) of a routine.
-message PatchRoutineRequest {
-  // Required. Project ID of the routine to update
-  string project_id = 1 [(google.api.field_behavior) = REQUIRED];
-
-  // Required. Dataset ID of the routine to update
-  string dataset_id = 2 [(google.api.field_behavior) = REQUIRED];
-
-  // Required. Routine ID of the routine to update
-  string routine_id = 3 [(google.api.field_behavior) = REQUIRED];
-
-  // Required. A routine resource which will be used to partially
-  // update the specified routine
-  Routine routine = 4 [(google.api.field_behavior) = REQUIRED];
-
-  // Only the Routine fields in the field mask are updated
-  // by the given routine. Repeated routine fields will be fully replaced
-  // if contained in the field mask.
-  google.protobuf.FieldMask field_mask = 5;
 }
 
 // Describes the format for deleting a routine.

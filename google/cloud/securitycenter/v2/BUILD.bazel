@@ -25,11 +25,17 @@ proto_library(
     name = "securitycenter_proto",
     srcs = [
         "access.proto",
+        "affected_resources.proto",
+        "agent.proto",
+        "agent_anomaly.proto",
+        "agent_session.proto",
+        "ai_model.proto",
         "application.proto",
         "attack_exposure.proto",
         "attack_path.proto",
         "backup_disaster_recovery.proto",
         "bigquery_export.proto",
+        "chokepoint.proto",
         "cloud_armor.proto",
         "cloud_dlp_data_profile.proto",
         "cloud_dlp_inspection.proto",
@@ -37,7 +43,11 @@ proto_library(
         "connection.proto",
         "contact_details.proto",
         "container.proto",
+        "data_access_event.proto",
+        "data_flow_event.proto",
+        "data_retention_deletion_event.proto",
         "database.proto",
+        "disk.proto",
         "exfiltration.proto",
         "external_system.proto",
         "file.proto",
@@ -46,6 +56,8 @@ proto_library(
         "group_membership.proto",
         "iam_binding.proto",
         "indicator.proto",
+        "ip_rules.proto",
+        "job.proto",
         "kernel_rootkit.proto",
         "kubernetes.proto",
         "label.proto",
@@ -53,6 +65,7 @@ proto_library(
         "log_entry.proto",
         "mitre_attack.proto",
         "mute_config.proto",
+        "network.proto",
         "notebook.proto",
         "notification_config.proto",
         "notification_message.proto",
@@ -67,6 +80,7 @@ proto_library(
         "source.proto",
         "toxic_combination.proto",
         "valued_resource.proto",
+        "vertex_ai.proto",
         "vulnerability.proto",
     ],
     deps = [
@@ -167,12 +181,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "securitycenter_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/securitycenter/apiv2/securitycenterpb",
     protos = [":securitycenter_proto"],
     deps = [
@@ -392,7 +405,6 @@ load(
 
 csharp_proto_library(
     name = "securitycenter_csharp_proto",
-    extra_opts = [],
     deps = [":securitycenter_proto"],
 )
 

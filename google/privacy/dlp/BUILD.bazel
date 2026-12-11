@@ -11,6 +11,7 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "ruby_cloud_gapic_library",
     "ruby_gapic_assembly_pkg",
+    "nodejs_gapic_combined_pkg"
 )
 
 # Generates a Ruby wrapper client for dlp.
@@ -40,3 +41,11 @@ ruby_gapic_assembly_pkg(
         ":dlp_ruby_wrapper",
     ],
 )
+
+nodejs_gapic_combined_pkg(name = "google-privacy-dlp-nodejs",
+    default_version = "v2",
+    release_level = "stable",
+    templates_excludes = ["package.json", ".OwlBot.yaml"],
+    deps = [
+        "//google/privacy/dlp/v2:privacy-dlp-v2-nodejs"
+    ],)

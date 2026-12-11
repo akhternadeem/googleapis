@@ -29,6 +29,9 @@
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.BackendBuckets",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.BackendBuckets",
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.BackendBuckets",
@@ -37,11 +40,17 @@
       "service" : "google.cloud.compute.v1.BackendBuckets",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.BackendBuckets",
+      "method" : "ListUsable"
+    }, {
       "service" : "google.cloud.compute.v1.BackendServices",
       "method" : "AggregatedList"
     }, {
       "service" : "google.cloud.compute.v1.BackendServices",
       "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.BackendServices",
+      "method" : "GetEffectiveSecurityPolicies"
     }, {
       "service" : "google.cloud.compute.v1.BackendServices",
       "method" : "GetIamPolicy"
@@ -51,6 +60,12 @@
     }, {
       "service" : "google.cloud.compute.v1.BackendServices",
       "method" : "ListUsable"
+    }, {
+      "service" : "google.cloud.compute.v1.CrossSiteNetworks",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.CrossSiteNetworks",
+      "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.DiskTypes",
       "method" : "AggregatedList"
@@ -112,6 +127,15 @@
       "service" : "google.cloud.compute.v1.ForwardingRules",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.GlobalAddresses",
       "method" : "Get"
     }, {
@@ -149,6 +173,15 @@
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.GlobalPublicDelegatedPrefixes",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.HealthChecks",
@@ -247,6 +280,15 @@
       "service" : "google.cloud.compute.v1.Instances",
       "method" : "ListReferrers"
     }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.InstantSnapshots",
       "method" : "AggregatedList"
     }, {
@@ -259,6 +301,18 @@
       "service" : "google.cloud.compute.v1.InstantSnapshots",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "GetOperationalStatus"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.InterconnectAttachments",
       "method" : "AggregatedList"
     }, {
@@ -266,6 +320,18 @@
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.InterconnectAttachments",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "GetOperationalStatus"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.InterconnectLocations",
@@ -295,6 +361,9 @@
       "service" : "google.cloud.compute.v1.LicenseCodes",
       "method" : "Get"
     }, {
+      "service" : "google.cloud.compute.v1.LicenseCodes",
+      "method" : "GetIamPolicy"
+    }, {
       "service" : "google.cloud.compute.v1.Licenses",
       "method" : "Get"
     }, {
@@ -348,6 +417,9 @@
     }, {
       "service" : "google.cloud.compute.v1.NetworkEndpointGroups",
       "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "AggregatedList"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "Get"
@@ -359,9 +431,18 @@
       "method" : "GetIamPolicy"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "GetPacketMirroringRule"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "GetRule"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkProfiles",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkProfiles",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.Networks",
@@ -409,6 +490,24 @@
       "service" : "google.cloud.compute.v1.NodeTypes",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "GetAssociation"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "GetRule"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "ListAssociations"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "ListPreconfiguredExpressionSets"
+    }, {
       "service" : "google.cloud.compute.v1.PacketMirrorings",
       "method" : "AggregatedList"
     }, {
@@ -416,6 +515,12 @@
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.PacketMirrorings",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.PreviewFeatures",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.PreviewFeatures",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.Projects",
@@ -448,6 +553,18 @@
       "service" : "google.cloud.compute.v1.RegionAutoscalers",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "ListUsable"
+    }, {
       "service" : "google.cloud.compute.v1.RegionBackendServices",
       "method" : "Get"
     }, {
@@ -469,6 +586,18 @@
       "service" : "google.cloud.compute.v1.RegionCommitments",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "GetHealth"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.RegionDiskTypes",
       "method" : "Get"
     }, {
@@ -484,6 +613,18 @@
       "service" : "google.cloud.compute.v1.RegionDisks",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthCheckServices",
+      "method" : "AggregatedList"
+    }, {
       "service" : "google.cloud.compute.v1.RegionHealthCheckServices",
       "method" : "Get"
     }, {
@@ -494,6 +635,24 @@
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.RegionHealthChecks",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "GetHealth"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagerResizeRequests",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagerResizeRequests",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
@@ -515,6 +674,15 @@
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceTemplates",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstantSnapshots",
@@ -551,6 +719,9 @@
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.RegionNotificationEndpoints",
+      "method" : "AggregatedList"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionNotificationEndpoints",
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.RegionNotificationEndpoints",
@@ -569,6 +740,18 @@
       "method" : "GetRule"
     }, {
       "service" : "google.cloud.compute.v1.RegionSecurityPolicies",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshotSettings",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.RegionSslCertificates",
@@ -619,6 +802,30 @@
       "service" : "google.cloud.compute.v1.Regions",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSlots",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSlots",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "GetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.Reservations",
       "method" : "AggregatedList"
     }, {
@@ -643,11 +850,26 @@
       "service" : "google.cloud.compute.v1.ResourcePolicies",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.RolloutPlans",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.RolloutPlans",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "AggregatedList"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "GetNamedSet"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "GetNatIpInfo"
@@ -656,10 +878,22 @@
       "method" : "GetNatMappingInfo"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
+      "method" : "GetRoutePolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
       "method" : "GetRouterStatus"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "ListBgpRoutes"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "ListNamedSets"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "ListRoutePolicies"
     }, {
       "service" : "google.cloud.compute.v1.Routes",
       "method" : "Get"
@@ -862,10 +1096,22 @@
       "service" : "google.cloud.compute.v1.VpnTunnels",
       "method" : "List"
     }, {
+      "service" : "google.cloud.compute.v1.WireGroups",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.WireGroups",
+      "method" : "List"
+    }, {
       "service" : "google.cloud.compute.v1.ZoneOperations",
       "method" : "Get"
     }, {
       "service" : "google.cloud.compute.v1.ZoneOperations",
+      "method" : "List"
+    }, {
+      "service" : "google.cloud.compute.v1.ZoneVmExtensionPolicies",
+      "method" : "Get"
+    }, {
+      "service" : "google.cloud.compute.v1.ZoneVmExtensionPolicies",
       "method" : "List"
     }, {
       "service" : "google.cloud.compute.v1.Zones",
@@ -895,6 +1141,12 @@
       "service" : "google.cloud.compute.v1.Addresses",
       "method" : "SetLabels"
     }, {
+      "service" : "google.cloud.compute.v1.Addresses",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.Advice",
+      "method" : "CalendarMode"
+    }, {
       "service" : "google.cloud.compute.v1.Autoscalers",
       "method" : "Delete"
     }, {
@@ -903,6 +1155,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Autoscalers",
       "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.Autoscalers",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.Autoscalers",
       "method" : "Update"
@@ -967,11 +1222,23 @@
       "service" : "google.cloud.compute.v1.BackendServices",
       "method" : "Update"
     }, {
+      "service" : "google.cloud.compute.v1.CrossSiteNetworks",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.CrossSiteNetworks",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.CrossSiteNetworks",
+      "method" : "Patch"
+    }, {
       "service" : "google.cloud.compute.v1.Disks",
       "method" : "AddResourcePolicies"
     }, {
       "service" : "google.cloud.compute.v1.Disks",
       "method" : "BulkInsert"
+    }, {
+      "service" : "google.cloud.compute.v1.Disks",
+      "method" : "BulkSetLabels"
     }, {
       "service" : "google.cloud.compute.v1.Disks",
       "method" : "CreateSnapshot"
@@ -1008,6 +1275,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Disks",
       "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.Disks",
+      "method" : "UpdateKmsKey"
     }, {
       "service" : "google.cloud.compute.v1.ExternalVpnGateways",
       "method" : "Delete"
@@ -1067,6 +1337,9 @@
       "method" : "Patch"
     }, {
       "service" : "google.cloud.compute.v1.Firewalls",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.Firewalls",
       "method" : "Update"
     }, {
       "service" : "google.cloud.compute.v1.ForwardingRules",
@@ -1084,6 +1357,18 @@
       "service" : "google.cloud.compute.v1.ForwardingRules",
       "method" : "SetTarget"
     }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "Cancel"
+    }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.FutureReservations",
+      "method" : "Update"
+    }, {
       "service" : "google.cloud.compute.v1.GlobalAddresses",
       "method" : "Delete"
     }, {
@@ -1095,6 +1380,9 @@
     }, {
       "service" : "google.cloud.compute.v1.GlobalAddresses",
       "method" : "SetLabels"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalAddresses",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.GlobalForwardingRules",
       "method" : "Delete"
@@ -1144,6 +1432,15 @@
       "service" : "google.cloud.compute.v1.GlobalPublicDelegatedPrefixes",
       "method" : "Patch"
     }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.GlobalVmExtensionPolicies",
+      "method" : "Update"
+    }, {
       "service" : "google.cloud.compute.v1.HealthChecks",
       "method" : "Delete"
     }, {
@@ -1152,6 +1449,9 @@
     }, {
       "service" : "google.cloud.compute.v1.HealthChecks",
       "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.HealthChecks",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.HealthChecks",
       "method" : "Update"
@@ -1226,10 +1526,22 @@
       "method" : "Resize"
     }, {
       "service" : "google.cloud.compute.v1.InstanceGroupManagers",
+      "method" : "ResumeInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.InstanceGroupManagers",
       "method" : "SetInstanceTemplate"
     }, {
       "service" : "google.cloud.compute.v1.InstanceGroupManagers",
       "method" : "SetTargetPools"
+    }, {
+      "service" : "google.cloud.compute.v1.InstanceGroupManagers",
+      "method" : "StartInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.InstanceGroupManagers",
+      "method" : "StopInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.InstanceGroupManagers",
+      "method" : "SuspendInstances"
     }, {
       "service" : "google.cloud.compute.v1.InstanceGroupManagers",
       "method" : "UpdatePerInstanceConfigs"
@@ -1252,6 +1564,9 @@
       "service" : "google.cloud.compute.v1.InstanceGroups",
       "method" : "SetNamedPorts"
     }, {
+      "service" : "google.cloud.compute.v1.InstanceGroups",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.InstanceSettingsService",
       "method" : "Patch"
     }, {
@@ -1271,6 +1586,9 @@
       "method" : "AddAccessConfig"
     }, {
       "service" : "google.cloud.compute.v1.Instances",
+      "method" : "AddNetworkInterface"
+    }, {
+      "service" : "google.cloud.compute.v1.Instances",
       "method" : "AddResourcePolicies"
     }, {
       "service" : "google.cloud.compute.v1.Instances",
@@ -1286,6 +1604,9 @@
       "method" : "DeleteAccessConfig"
     }, {
       "service" : "google.cloud.compute.v1.Instances",
+      "method" : "DeleteNetworkInterface"
+    }, {
+      "service" : "google.cloud.compute.v1.Instances",
       "method" : "DetachDisk"
     }, {
       "service" : "google.cloud.compute.v1.Instances",
@@ -1296,6 +1617,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Instances",
       "method" : "RemoveResourcePolicies"
+    }, {
+      "service" : "google.cloud.compute.v1.Instances",
+      "method" : "ReportHostAsFaulty"
     }, {
       "service" : "google.cloud.compute.v1.Instances",
       "method" : "Reset"
@@ -1381,6 +1705,18 @@
       "service" : "google.cloud.compute.v1.Instances",
       "method" : "UpdateShieldedInstanceConfig"
     }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InstantSnapshotGroups",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.InstantSnapshots",
       "method" : "Delete"
     }, {
@@ -1396,6 +1732,21 @@
       "service" : "google.cloud.compute.v1.InstantSnapshots",
       "method" : "TestIamPermissions"
     }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectAttachmentGroups",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.InterconnectAttachments",
       "method" : "Delete"
     }, {
@@ -1408,6 +1759,24 @@
       "service" : "google.cloud.compute.v1.InterconnectAttachments",
       "method" : "SetLabels"
     }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "CreateMembers"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.InterconnectGroups",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.Interconnects",
       "method" : "Delete"
     }, {
@@ -1419,6 +1788,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Interconnects",
       "method" : "SetLabels"
+    }, {
+      "service" : "google.cloud.compute.v1.LicenseCodes",
+      "method" : "SetIamPolicy"
     }, {
       "service" : "google.cloud.compute.v1.LicenseCodes",
       "method" : "TestIamPermissions"
@@ -1435,6 +1807,9 @@
       "service" : "google.cloud.compute.v1.Licenses",
       "method" : "TestIamPermissions"
     }, {
+      "service" : "google.cloud.compute.v1.Licenses",
+      "method" : "Update"
+    }, {
       "service" : "google.cloud.compute.v1.MachineImages",
       "method" : "Delete"
     }, {
@@ -1443,6 +1818,9 @@
     }, {
       "service" : "google.cloud.compute.v1.MachineImages",
       "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.MachineImages",
+      "method" : "SetLabels"
     }, {
       "service" : "google.cloud.compute.v1.MachineImages",
       "method" : "TestIamPermissions"
@@ -1493,6 +1871,9 @@
       "method" : "AddAssociation"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "AddPacketMirroringRule"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "AddRule"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
@@ -1508,10 +1889,16 @@
       "method" : "Patch"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "PatchPacketMirroringRule"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "PatchRule"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "RemoveAssociation"
+    }, {
+      "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
+      "method" : "RemovePacketMirroringRule"
     }, {
       "service" : "google.cloud.compute.v1.NetworkFirewallPolicies",
       "method" : "RemoveRule"
@@ -1526,6 +1913,9 @@
       "method" : "AddPeering"
     }, {
       "service" : "google.cloud.compute.v1.Networks",
+      "method" : "CancelRequestRemovePeering"
+    }, {
+      "service" : "google.cloud.compute.v1.Networks",
       "method" : "Delete"
     }, {
       "service" : "google.cloud.compute.v1.Networks",
@@ -1536,6 +1926,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Networks",
       "method" : "RemovePeering"
+    }, {
+      "service" : "google.cloud.compute.v1.Networks",
+      "method" : "RequestRemovePeering"
     }, {
       "service" : "google.cloud.compute.v1.Networks",
       "method" : "SwitchToCustomMode"
@@ -1588,6 +1981,36 @@
       "service" : "google.cloud.compute.v1.NodeTemplates",
       "method" : "TestIamPermissions"
     }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "AddAssociation"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "AddRule"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "CopyRules"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "Move"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "PatchRule"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "RemoveAssociation"
+    }, {
+      "service" : "google.cloud.compute.v1.OrganizationSecurityPolicies",
+      "method" : "RemoveRule"
+    }, {
       "service" : "google.cloud.compute.v1.PacketMirrorings",
       "method" : "Delete"
     }, {
@@ -1599,6 +2022,9 @@
     }, {
       "service" : "google.cloud.compute.v1.PacketMirrorings",
       "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.PreviewFeatures",
+      "method" : "Update"
     }, {
       "service" : "google.cloud.compute.v1.Projects",
       "method" : "DisableXpnHost"
@@ -1673,7 +2099,25 @@
       "method" : "Patch"
     }, {
       "service" : "google.cloud.compute.v1.RegionAutoscalers",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionAutoscalers",
       "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionBackendBuckets",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.RegionBackendServices",
       "method" : "Delete"
@@ -1704,6 +2148,18 @@
     }, {
       "service" : "google.cloud.compute.v1.RegionCommitments",
       "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionCompositeHealthChecks",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.RegionDisks",
       "method" : "AddResourcePolicies"
@@ -1747,6 +2203,21 @@
       "service" : "google.cloud.compute.v1.RegionDisks",
       "method" : "Update"
     }, {
+      "service" : "google.cloud.compute.v1.RegionDisks",
+      "method" : "UpdateKmsKey"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthAggregationPolicies",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.RegionHealthCheckServices",
       "method" : "Delete"
     }, {
@@ -1756,6 +2227,9 @@
       "service" : "google.cloud.compute.v1.RegionHealthCheckServices",
       "method" : "Patch"
     }, {
+      "service" : "google.cloud.compute.v1.RegionHealthCheckServices",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.RegionHealthChecks",
       "method" : "Delete"
     }, {
@@ -1764,9 +2238,33 @@
     }, {
       "service" : "google.cloud.compute.v1.RegionHealthChecks",
       "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthChecks",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.RegionHealthChecks",
       "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionHealthSources",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagerResizeRequests",
+      "method" : "Cancel"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagerResizeRequests",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagerResizeRequests",
+      "method" : "Insert"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
       "method" : "AbandonInstances"
@@ -1808,10 +2306,22 @@
       "method" : "Resize"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
+      "method" : "ResumeInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
       "method" : "SetInstanceTemplate"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
       "method" : "SetTargetPools"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
+      "method" : "StartInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
+      "method" : "StopInstances"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
+      "method" : "SuspendInstances"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstanceGroupManagers",
       "method" : "UpdatePerInstanceConfigs"
@@ -1822,6 +2332,9 @@
       "service" : "google.cloud.compute.v1.RegionInstanceGroups",
       "method" : "SetNamedPorts"
     }, {
+      "service" : "google.cloud.compute.v1.RegionInstanceGroups",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.RegionInstanceTemplates",
       "method" : "Delete"
     }, {
@@ -1830,6 +2343,18 @@
     }, {
       "service" : "google.cloud.compute.v1.RegionInstances",
       "method" : "BulkInsert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionInstantSnapshotGroups",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.RegionInstantSnapshots",
       "method" : "Delete"
@@ -1900,6 +2425,9 @@
       "service" : "google.cloud.compute.v1.RegionNotificationEndpoints",
       "method" : "Insert"
     }, {
+      "service" : "google.cloud.compute.v1.RegionNotificationEndpoints",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.RegionOperations",
       "method" : "Delete"
     }, {
@@ -1923,6 +2451,30 @@
     }, {
       "service" : "google.cloud.compute.v1.RegionSecurityPolicies",
       "method" : "RemoveRule"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSecurityPolicies",
+      "method" : "SetLabels"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshotSettings",
+      "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "SetLabels"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.RegionSnapshots",
+      "method" : "UpdateKmsKey"
     }, {
       "service" : "google.cloud.compute.v1.RegionSslCertificates",
       "method" : "Delete"
@@ -1984,11 +2536,44 @@
       "service" : "google.cloud.compute.v1.RegionUrlMaps",
       "method" : "Validate"
     }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "PerformMaintenance"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationBlocks",
+      "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSlots",
+      "method" : "GetVersion"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSlots",
+      "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "GetVersion"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "PerformMaintenance"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "ReportFaulty"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "SetIamPolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.ReservationSubBlocks",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.Reservations",
       "method" : "Delete"
     }, {
       "service" : "google.cloud.compute.v1.Reservations",
       "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.Reservations",
+      "method" : "PerformMaintenance"
     }, {
       "service" : "google.cloud.compute.v1.Reservations",
       "method" : "Resize"
@@ -2017,8 +2602,35 @@
       "service" : "google.cloud.compute.v1.ResourcePolicies",
       "method" : "TestIamPermissions"
     }, {
+      "service" : "google.cloud.compute.v1.RolloutPlans",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.RolloutPlans",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Advance"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Cancel"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Pause"
+    }, {
+      "service" : "google.cloud.compute.v1.Rollouts",
+      "method" : "Resume"
+    }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "DeleteNamedSet"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "DeleteRoutePolicy"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "Insert"
@@ -2027,16 +2639,31 @@
       "method" : "Patch"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
+      "method" : "PatchNamedSet"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "PatchRoutePolicy"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
       "method" : "Preview"
     }, {
       "service" : "google.cloud.compute.v1.Routers",
       "method" : "Update"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "UpdateNamedSet"
+    }, {
+      "service" : "google.cloud.compute.v1.Routers",
+      "method" : "UpdateRoutePolicy"
     }, {
       "service" : "google.cloud.compute.v1.Routes",
       "method" : "Delete"
     }, {
       "service" : "google.cloud.compute.v1.Routes",
       "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.Routes",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.SecurityPolicies",
       "method" : "AddRule"
@@ -2091,6 +2718,9 @@
     }, {
       "service" : "google.cloud.compute.v1.Snapshots",
       "method" : "TestIamPermissions"
+    }, {
+      "service" : "google.cloud.compute.v1.Snapshots",
+      "method" : "UpdateKmsKey"
     }, {
       "service" : "google.cloud.compute.v1.SslCertificates",
       "method" : "Delete"
@@ -2197,6 +2827,9 @@
       "service" : "google.cloud.compute.v1.TargetInstances",
       "method" : "SetSecurityPolicy"
     }, {
+      "service" : "google.cloud.compute.v1.TargetInstances",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.TargetPools",
       "method" : "AddHealthCheck"
     }, {
@@ -2224,6 +2857,9 @@
       "service" : "google.cloud.compute.v1.TargetPools",
       "method" : "SetSecurityPolicy"
     }, {
+      "service" : "google.cloud.compute.v1.TargetPools",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.TargetSslProxies",
       "method" : "Delete"
     }, {
@@ -2245,6 +2881,9 @@
       "service" : "google.cloud.compute.v1.TargetSslProxies",
       "method" : "SetSslPolicy"
     }, {
+      "service" : "google.cloud.compute.v1.TargetSslProxies",
+      "method" : "TestIamPermissions"
+    }, {
       "service" : "google.cloud.compute.v1.TargetTcpProxies",
       "method" : "Delete"
     }, {
@@ -2256,6 +2895,9 @@
     }, {
       "service" : "google.cloud.compute.v1.TargetTcpProxies",
       "method" : "SetProxyHeader"
+    }, {
+      "service" : "google.cloud.compute.v1.TargetTcpProxies",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.TargetVpnGateways",
       "method" : "Delete"
@@ -2277,6 +2919,9 @@
     }, {
       "service" : "google.cloud.compute.v1.UrlMaps",
       "method" : "Patch"
+    }, {
+      "service" : "google.cloud.compute.v1.UrlMaps",
+      "method" : "TestIamPermissions"
     }, {
       "service" : "google.cloud.compute.v1.UrlMaps",
       "method" : "Update"
@@ -2305,11 +2950,29 @@
       "service" : "google.cloud.compute.v1.VpnTunnels",
       "method" : "SetLabels"
     }, {
+      "service" : "google.cloud.compute.v1.WireGroups",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.WireGroups",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.WireGroups",
+      "method" : "Patch"
+    }, {
       "service" : "google.cloud.compute.v1.ZoneOperations",
       "method" : "Delete"
     }, {
       "service" : "google.cloud.compute.v1.ZoneOperations",
       "method" : "Wait"
+    }, {
+      "service" : "google.cloud.compute.v1.ZoneVmExtensionPolicies",
+      "method" : "Delete"
+    }, {
+      "service" : "google.cloud.compute.v1.ZoneVmExtensionPolicies",
+      "method" : "Insert"
+    }, {
+      "service" : "google.cloud.compute.v1.ZoneVmExtensionPolicies",
+      "method" : "Update"
     } ],
     "timeout" : "600s"
   } ]

@@ -14,10 +14,14 @@ proto_library(
     name = "logging_proto",
     srcs = [
         "logged_backup.proto",
+        "logged_backup_channel.proto",
         "logged_backup_plan.proto",
+        "logged_backup_plan_metadata.proto",
         "logged_common.proto",
         "logged_restore.proto",
+        "logged_restore_channel.proto",
         "logged_restore_plan.proto",
+        "logged_restore_plan_metadata.proto",
         "logging.proto",
     ],
     deps = [
@@ -56,13 +60,12 @@ java_gapic_assembly_gradle_pkg(
 # buildifier: disable=same-origin-load
 load(
     "@com_google_googleapis_imports//:imports.bzl",
-    "go_proto_library",
+    "go_grpc_library",
     "go_gapic_assembly_pkg",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "logging_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/gkebackup/logging/apiv1/loggingpb",
     protos = [":logging_proto"],
     deps = [

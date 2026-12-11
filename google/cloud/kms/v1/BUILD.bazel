@@ -27,6 +27,7 @@ proto_library(
         "autokey.proto",
         "autokey_admin.proto",
         "ekm_service.proto",
+        "hsm_management.proto",
         "resources.proto",
         "service.proto",
     ],
@@ -37,6 +38,7 @@ proto_library(
         "//google/api:resource_proto",
         "//google/longrunning:operations_proto",
         "@com_google_protobuf//:duration_proto",
+        "@com_google_protobuf//:empty_proto",
         "@com_google_protobuf//:field_mask_proto",
         "@com_google_protobuf//:timestamp_proto",
         "@com_google_protobuf//:wrappers_proto",
@@ -107,6 +109,8 @@ java_gapic_test(
         "com.google.cloud.kms.v1.AutokeyClientTest",
         "com.google.cloud.kms.v1.EkmServiceClientHttpJsonTest",
         "com.google.cloud.kms.v1.EkmServiceClientTest",
+        "com.google.cloud.kms.v1.HsmManagementClientHttpJsonTest",
+        "com.google.cloud.kms.v1.HsmManagementClientTest",
         "com.google.cloud.kms.v1.KeyManagementServiceClientHttpJsonTest",
         "com.google.cloud.kms.v1.KeyManagementServiceClientTest",
     ],
@@ -134,12 +138,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "kms_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/kms/apiv1/kmspb",
     protos = [":kms_proto"],
     deps = [
@@ -203,7 +206,7 @@ py_gapic_library(
     name = "kms_py_gapic",
     srcs = [":kms_proto"],
     grpc_service_config = "cloudkms_grpc_service_config.json",
-    opt_args = ["add-iam-methods"],
+    opt_args = [],
     rest_numeric_enums = True,
     service_yaml = "cloudkms_v1.yaml",
     transport = "grpc+rest",
@@ -368,7 +371,6 @@ load(
 
 csharp_proto_library(
     name = "kms_csharp_proto",
-    extra_opts = [],
     deps = [":kms_proto"],
 )
 

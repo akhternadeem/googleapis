@@ -25,8 +25,11 @@ proto_library(
     name = "dialogflow_proto",
     srcs = [
         "agent.proto",
+        "agent_coaching_instruction.proto",
         "answer_record.proto",
         "audio_config.proto",
+        "ces_app.proto",
+        "ces_tool.proto",
         "context.proto",
         "conversation.proto",
         "conversation_event.proto",
@@ -38,13 +41,19 @@ proto_library(
         "fulfillment.proto",
         "gcs.proto",
         "generator.proto",
+        "generator_evaluation.proto",
         "human_agent_assistant_event.proto",
         "intent.proto",
         "knowledge_base.proto",
+        "operations.proto",
         "participant.proto",
+        "phone_number.proto",
         "session.proto",
         "session_entity_type.proto",
         "sip_trunk.proto",
+        "tool.proto",
+        "tool_call.proto",
+        "toolset.proto",
         "validation_result.proto",
         "version.proto",
         "webhook.proto",
@@ -140,6 +149,8 @@ java_gapic_test(
         "com.google.cloud.dialogflow.v2beta1.EnvironmentsClientTest",
         "com.google.cloud.dialogflow.v2beta1.FulfillmentsClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.FulfillmentsClientTest",
+        "com.google.cloud.dialogflow.v2beta1.GeneratorEvaluationsClientHttpJsonTest",
+        "com.google.cloud.dialogflow.v2beta1.GeneratorEvaluationsClientTest",
         "com.google.cloud.dialogflow.v2beta1.GeneratorsClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.GeneratorsClientTest",
         "com.google.cloud.dialogflow.v2beta1.IntentsClientHttpJsonTest",
@@ -148,10 +159,16 @@ java_gapic_test(
         "com.google.cloud.dialogflow.v2beta1.KnowledgeBasesClientTest",
         "com.google.cloud.dialogflow.v2beta1.ParticipantsClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.ParticipantsClientTest",
+        "com.google.cloud.dialogflow.v2beta1.PhoneNumbersClientHttpJsonTest",
+        "com.google.cloud.dialogflow.v2beta1.PhoneNumbersClientTest",
         "com.google.cloud.dialogflow.v2beta1.SessionEntityTypesClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.SessionEntityTypesClientTest",
         "com.google.cloud.dialogflow.v2beta1.SessionsClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.SessionsClientTest",
+        "com.google.cloud.dialogflow.v2beta1.SipTrunksClientHttpJsonTest",
+        "com.google.cloud.dialogflow.v2beta1.SipTrunksClientTest",
+        "com.google.cloud.dialogflow.v2beta1.ToolsClientHttpJsonTest",
+        "com.google.cloud.dialogflow.v2beta1.ToolsClientTest",
         "com.google.cloud.dialogflow.v2beta1.VersionsClientHttpJsonTest",
         "com.google.cloud.dialogflow.v2beta1.VersionsClientTest",
     ],
@@ -179,12 +196,11 @@ load(
     "@com_google_googleapis_imports//:imports.bzl",
     "go_gapic_assembly_pkg",
     "go_gapic_library",
-    "go_proto_library",
+    "go_grpc_library",
 )
 
-go_proto_library(
+go_grpc_library(
     name = "dialogflow_go_proto",
-    compilers = ["@io_bazel_rules_go//proto:go_grpc"],
     importpath = "cloud.google.com/go/dialogflow/apiv2beta1/dialogflowpb",
     protos = [":dialogflow_proto"],
     deps = [
@@ -248,6 +264,9 @@ py_gapic_library(
     transport = "grpc+rest",
     deps = [
     ],
+    opt_args = [
+        "resource-name-alias=ces.googleapis.com/Tool:CesTool",
+    ],
 )
 
 py_test(
@@ -288,7 +307,7 @@ php_gapic_library(
     name = "dialogflow_php_gapic",
     srcs = [":dialogflow_proto_with_info"],
     grpc_service_config = "dialogflow_grpc_service_config.json",
-    migration_mode = "PRE_MIGRATION_SURFACE_ONLY",
+    migration_mode = "NEW_SURFACE_ONLY",
     rest_numeric_enums = True,
     service_yaml = "dialogflow_v2beta1.yaml",
     transport = "grpc+rest",

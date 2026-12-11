@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -168,7 +168,7 @@ message Page {
   // They route the conversation to another page in the same flow, or another
   // flow.
   //
-  // When we are in a certain page, the TransitionRoutes are evalauted in the
+  // When we are in a certain page, the TransitionRoutes are evaluated in the
   // following order:
   //
   // *   TransitionRoutes defined in the page with intent specified.
@@ -348,6 +348,13 @@ message EventHandler {
     // `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/flows/<FlowID>`.
     string target_flow = 3 [(google.api.resource_reference) = {
       type: "dialogflow.googleapis.com/Flow"
+    }];
+
+    // The target playbook to transition to.
+    // Format:
+    // `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
+    string target_playbook = 7 [(google.api.resource_reference) = {
+      type: "dialogflow.googleapis.com/Playbook"
     }];
   }
 }
